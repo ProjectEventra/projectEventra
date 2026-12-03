@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Event Details — Eventra</title>
   <meta name="description" content="View event schedule, registration requirements, and reserve your spot on Eventra.">
-  <link rel="stylesheet" href="css/main.css">
-  <link rel="stylesheet" href="css/animations.css">
+  <link rel="stylesheet" href="css/main.css?v=2">
+  <link rel="stylesheet" href="css/animations.css?v=2">
 </head>
 <body>
 
@@ -64,7 +64,7 @@
         </div>
 
         <!-- Two Column Layout -->
-        <div style="display: grid; grid-template-columns: 1.8fr 1.2fr; gap: 2.5rem; align-items: start;">
+        <div class="event-detail-grid">
           
           <!-- Left Column: Details & Description -->
           <div>
@@ -94,7 +94,7 @@
             <!-- Event Schedule & Venue -->
             <div class="glass-card" style="margin-bottom: 2rem;">
               <h3 style="font-size: 1.35rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border-subtle); padding-bottom: 0.75rem;">Time &amp; Location</h3>
-              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+              <div class="responsive-grid-2">
                 <div>
                   <div style="font-size: 0.8rem; color: var(--text-dim); text-transform: uppercase; font-weight: 600; margin-bottom: 0.25rem;">Start Date &amp; Time</div>
                   <div id="detail-start-time" style="font-weight: 600; color: var(--text-main);">-</div>
@@ -208,7 +208,7 @@
 
   <!-- Scripts -->
   <script src="js/api.js"></script>
-  <script src="js/navbar.js"></script>
+  <script src="js/navbar.js?v=2"></script>
   <script src="js/feedback.js"></script>
   <script>
     let currentEvent = null;

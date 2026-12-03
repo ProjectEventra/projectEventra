@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>University Clubs — Eventra</title>
   <meta name="description" content="Explore certified student societies and university clubs registered on Eventra.">
-  <link rel="stylesheet" href="css/main.css">
-  <link rel="stylesheet" href="css/animations.css">
+  <link rel="stylesheet" href="css/main.css?v=2">
+  <link rel="stylesheet" href="css/animations.css?v=2">
 </head>
 <body>
 
@@ -37,7 +37,7 @@
       <!-- Search & Filters -->
       <div class="glass-card" style="padding: 1.5rem; margin-bottom: 2.5rem;">
         <div style="display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between;">
-          <div style="flex: 1; min-width: 280px; position: relative;">
+          <div style="flex: 1; min-width: min(100%, 240px); position: relative;">
             <input 
               type="text" 
               id="club-search-input" 
@@ -59,7 +59,7 @@
       </div>
 
       <!-- Clubs Grid -->
-      <div id="clubs-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 1.75rem;">
+      <div id="clubs-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 1.75rem;">
         <div style="grid-column: 1 / -1; text-align: center; padding: 4rem 0;">
           <div style="width: 40px; height: 40px; border: 3px solid rgba(139, 94, 60, 0.2); border-top-color: var(--accent-cyan); border-radius: 50%; animation: rotateRing 1s linear infinite; margin: 0 auto 1rem;"></div>
           <p>Discovering university clubs...</p>
@@ -83,7 +83,7 @@
 
   <!-- Scripts -->
   <script src="js/api.js"></script>
-  <script src="js/navbar.js"></script>
+  <script src="js/navbar.js?v=2"></script>
   <script src="js/feedback.js"></script>
   <script>
     let allClubs = [];
