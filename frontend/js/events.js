@@ -83,15 +83,15 @@ function createEventCard(event) {
           <span style="color:var(--text-dim);">Spots Taken</span>
           <span style="color:var(--text-main); font-family:var(--font-mono);">${current} / ${capacity} (${percentFilled}%)</span>
         </div>
-        <div style="width:100%; height:6px; background:rgba(255,255,255,0.08); border-radius:var(--radius-full); overflow:hidden;">
+        <div style="width:100%; height:6px; background:rgba(139, 94, 60, 0.14); border-radius:var(--radius-full); overflow:hidden;">
           <div style="width:${percentFilled}%; height:100%; background:var(--grad-primary); border-radius:var(--radius-full); transition:width 0.5s ease;"></div>
         </div>
       </div>
 
       <!-- Countdown Bar -->
-      <div style="background:rgba(9,26,17,0.85); border:1px solid var(--border-white-layer); border-radius:var(--radius-md); padding:0.65rem 0.85rem; margin-bottom:1.25rem; display:flex; align-items:center; justify-content:space-between;">
+      <div style="background:#f1e6d8; border:1px solid #d9c7b2; border-radius:var(--radius-md); padding:0.65rem 0.85rem; margin-bottom:1.25rem; display:flex; align-items:center; justify-content:space-between;">
         <span style="font-size:0.75rem; color:var(--text-dim); text-transform:uppercase; font-weight:600;">Deadline</span>
-        <div id="${countdownId}" class="countdown-ticker" data-deadline="${event.registration_deadline}" style="font-family:var(--font-mono); font-size:0.85rem; font-weight:700; color:var(--accent-mint);">
+        <div id="${countdownId}" class="countdown-ticker" data-deadline="${event.registration_deadline}" style="font-family:var(--font-mono); font-size:0.85rem; font-weight:700; color:#7a4e2e;">
           Calculating...
         </div>
       </div>
@@ -151,7 +151,7 @@ async function loadEventsCatalog({ containerId, search = '', category = '', page
 
   container.innerHTML = `
     <div style="grid-column: 1 / -1; text-align: center; padding: 4rem 0;">
-      <div style="width: 40px; height: 40px; border: 3px solid rgba(0, 242, 254, 0.2); border-top-color: var(--accent-cyan); border-radius: 50%; animation: rotateRing 1s linear infinite; margin: 0 auto 1rem;"></div>
+      <div style="width: 40px; height: 40px; border: 3px solid rgba(139, 94, 60, 0.2); border-top-color: var(--accent-cyan); border-radius: 50%; animation: rotateRing 1s linear infinite; margin: 0 auto 1rem;"></div>
       <p>Discovering university club events...</p>
     </div>
   `;
@@ -173,7 +173,7 @@ async function loadEventsCatalog({ containerId, search = '', category = '', page
       container.innerHTML = `
         <div style="grid-column: 1 / -1; text-align: center; padding: 4rem 1.5rem;" class="glass-card">
           <div style="font-size: 3rem; margin-bottom: 0.75rem;">📅</div>
-          <h3 style="font-size: 1.4rem; margin-bottom: 0.5rem; color: #ffffff;">
+          <h3 style="font-size: 1.4rem; margin-bottom: 0.5rem; color: var(--text-main);">
             ${isFiltered ? 'No events match your criteria' : 'No Events Scheduled Yet'}
           </h3>
           <p style="color: var(--text-muted); max-width: 480px; margin: 0 auto 1.5rem; line-height: 1.6;">
@@ -227,7 +227,7 @@ async function loadTimeline(containerId) {
       container.innerHTML = `
         <div class="glass-card" style="text-align: center; padding: 2.5rem 1.5rem;">
           <div style="font-size: 2.2rem; margin-bottom: 0.5rem;">🗓️</div>
-          <h4 style="font-size: 1.15rem; margin-bottom: 0.35rem; color: #ffffff;">No Timeline Events Scheduled Yet</h4>
+          <h4 style="font-size: 1.15rem; margin-bottom: 0.35rem; color: var(--text-main);">No Timeline Events Scheduled Yet</h4>
           <p style="color: var(--text-muted); font-size: 0.9rem; max-width: 440px; margin: 0 auto;">
             The university event timeline will automatically synchronize as soon as registered campus clubs publish their upcoming activities.
           </p>

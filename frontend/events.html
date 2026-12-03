@@ -53,9 +53,9 @@
           </div>
 
           <!-- View Mode Toggle -->
-          <div style="display: flex; gap: 0.25rem; background: rgba(10, 14, 30, 0.8); padding: 0.25rem; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);">
-            <button class="btn btn-sm btn-glass" id="view-grid-btn" style="border:none; padding: 0.4rem 0.75rem; background: rgba(255, 255, 255, 0.1);">Grid</button>
-            <button class="btn btn-sm btn-glass" id="view-timeline-btn" style="border:none; padding: 0.4rem 0.75rem;">Timeline</button>
+          <div style="display: flex; gap: 0.25rem; background: #f1e6d8; padding: 0.25rem; border-radius: var(--radius-sm); border: 1px solid #cbb195;">
+            <button class="btn btn-sm btn-primary" id="view-grid-btn" style="border:none; padding: 0.4rem 0.75rem;">Grid</button>
+            <button class="btn btn-sm btn-glass" id="view-timeline-btn" style="border:none; padding: 0.4rem 0.75rem; background: transparent;">Timeline</button>
           </div>
 
         </div>
@@ -161,14 +161,18 @@
       gridBtn.addEventListener('click', () => {
         gridView.style.display = 'block';
         timelineView.style.display = 'none';
-        gridBtn.style.background = 'rgba(255, 255, 255, 0.1)';
+        gridBtn.className = 'btn btn-sm btn-primary';
+        gridBtn.style.background = '';
+        timelineBtn.className = 'btn btn-sm btn-glass';
         timelineBtn.style.background = 'transparent';
       });
 
       timelineBtn.addEventListener('click', () => {
         gridView.style.display = 'none';
         timelineView.style.display = 'block';
-        timelineBtn.style.background = 'rgba(255, 255, 255, 0.1)';
+        timelineBtn.className = 'btn btn-sm btn-primary';
+        timelineBtn.style.background = '';
+        gridBtn.className = 'btn btn-sm btn-glass';
         gridBtn.style.background = 'transparent';
       });
 

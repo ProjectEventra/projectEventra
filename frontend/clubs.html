@@ -61,7 +61,7 @@
       <!-- Clubs Grid -->
       <div id="clubs-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 1.75rem;">
         <div style="grid-column: 1 / -1; text-align: center; padding: 4rem 0;">
-          <div style="width: 40px; height: 40px; border: 3px solid rgba(0, 242, 254, 0.2); border-top-color: var(--accent-cyan); border-radius: 50%; animation: rotateRing 1s linear infinite; margin: 0 auto 1rem;"></div>
+          <div style="width: 40px; height: 40px; border: 3px solid rgba(139, 94, 60, 0.2); border-top-color: var(--accent-cyan); border-radius: 50%; animation: rotateRing 1s linear infinite; margin: 0 auto 1rem;"></div>
           <p>Discovering university clubs...</p>
         </div>
       </div>
@@ -161,7 +161,7 @@
           <div class="glass-card" style="display:flex; flex-direction:column; justify-content:space-between;">
             <div>
               <div style="display:flex; align-items:center; gap:1rem; margin-bottom:1.25rem;">
-                <img src="${logoUrl}" alt="${escapeHtml(club.name)}" style="width:54px; height:54px; border-radius:var(--radius-md); object-fit:cover; border:1px solid var(--border-glass);">
+                <img src="${logoUrl}" alt="${escapeHtml(club.name)}" style="width:54px; height:54px; border-radius:0; object-fit:cover; border:1px solid var(--border-glass);">
                 <div>
                   <h3 style="font-size:1.2rem; margin-bottom:0.25rem;">${escapeHtml(club.name)}</h3>
                   <span class="badge badge-purple">${escapeHtml(club.category || 'General')}</span>
