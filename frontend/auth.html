@@ -244,9 +244,12 @@
       <div class="auth-card">
 
         <!-- Header -->
-        <div style="text-align: center; margin-bottom: 1.5rem;">
+        <div style="text-align: center; margin-bottom: 1.75rem;">
           <div class="logo-orb" style="margin: 0 auto 0.85rem; width:44px; height:44px;"></div>
-          <h2 style="font-size: 1.85rem; font-weight: 800; margin-bottom: 0;" id="auth-main-title">Eventra</h2>
+          <h2 style="font-size: 1.85rem; font-weight: 800; margin-bottom: 0.35rem;" id="auth-main-title">Eventra</h2>
+          <p style="font-size: 0.92rem; color: var(--text-muted);" id="auth-main-subtitle">
+            University Club Event Management Platform
+          </p>
         </div>
 
         <!-- Global Alert Box -->
@@ -256,13 +259,18 @@
              VIEW 1: PRIMARY LANDING (Exactly two options: Sign Up & Log In)
              ======================================================== -->
         <div id="view-landing">
-          <div class="landing-choice-grid" style="margin-top: 0.5rem;">
+          <p style="text-align:center; font-size: 0.92rem; color: var(--text-muted); margin-bottom: 1rem;">
+            Please select an option to get started:
+          </p>
+
+          <div class="landing-choice-grid">
             <!-- Option 1: Sign Up -->
             <button type="button" class="choice-card" onclick="openRoleSelection('signup')" id="btn-choice-signup">
               <div class="choice-icon">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="8.5" cy="7.5" r="4"></circle><line x1="20" y1="8" x2="20" y2="14"></line><line x1="23" y1="11" x2="17" y2="11"></line></svg>
               </div>
               <h3 class="choice-title">Sign Up</h3>
+              <p class="choice-desc">New to Eventra? Create your account for the first time.</p>
             </button>
 
             <!-- Option 2: Log In -->
@@ -271,6 +279,7 @@
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path><polyline points="10 17 15 12 10 7"></polyline><line x1="15" y1="12" x2="3" y2="12"></line></svg>
               </div>
               <h3 class="choice-title">Log In</h3>
+              <p class="choice-desc">Already registered? Log in to access your portal.</p>
             </button>
           </div>
         </div>
@@ -283,7 +292,8 @@
             &larr; Back to Main Options
           </button>
 
-          <h3 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 1.25rem; color: var(--text-main);" id="role-view-heading">Select Account Type</h3>
+          <h3 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 0.4rem; color: var(--text-main);" id="role-view-heading">Select Account Type</h3>
+          <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 1.5rem;" id="role-view-desc">Select your role to continue.</p>
 
           <div id="role-options-container">
             <!-- 1. Student Option -->
@@ -331,7 +341,8 @@
             </button>
           </div>
 
-          <h3 style="font-size: 1.35rem; font-weight: 700; margin-bottom: 1.25rem; color: var(--text-main);" id="form-heading">Form</h3>
+          <h3 style="font-size: 1.35rem; font-weight: 700; margin-bottom: 0.35rem; color: var(--text-main);" id="form-heading">Form</h3>
+          <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 1.5rem;" id="form-subheading">Fill in the fields below.</p>
 
           <!-- 3.1 SIGN UP AS A STUDENT FORM -->
           <form id="form-signup-student" style="display: none;" onsubmit="submitStudentSignup(event)" novalidate>
@@ -622,6 +633,7 @@
       document.getElementById('view-role-selection').style.display = 'none';
       document.getElementById('view-form').style.display = 'none';
       document.getElementById('auth-main-title').innerText = 'Eventra';
+      document.getElementById('auth-main-subtitle').innerText = 'University Club Event Management Platform';
     }
 
     function openRoleSelection(flow) {
@@ -636,6 +648,9 @@
 
       const isSignup = flow === 'signup';
       document.getElementById('role-view-heading').innerText = isSignup ? 'Sign Up for Eventra' : 'Log In to Eventra';
+      document.getElementById('role-view-desc').innerText = isSignup
+        ? 'Select your account type to proceed with registration:'
+        : 'Select your role to access your account:';
 
       // Update role option labels
       document.getElementById('role-label-student').innerText = isSignup ? 'Sign Up as a Student' : 'Log In as a Student';
@@ -673,27 +688,34 @@
       });
 
       const heading = document.getElementById('form-heading');
+      const subheading = document.getElementById('form-subheading');
 
       if (flow === 'signup') {
         if (role === 'student') {
           heading.innerText = 'Sign Up as a Student';
+          subheading.innerText = 'Create your verified student account to participate in campus events.';
           document.getElementById('form-signup-student').style.display = 'block';
         } else if (role === 'club') {
           heading.innerText = 'Sign Up as a Club Admin';
+          subheading.innerText = 'Register your student club or society on Eventra.';
           document.getElementById('form-signup-club').style.display = 'block';
         } else if (role === 'super_admin') {
           heading.innerText = 'Sign Up as the Super Admin';
+          subheading.innerText = 'Provision an authorized system administrator account.';
           document.getElementById('form-signup-super-admin').style.display = 'block';
         }
       } else {
         if (role === 'student') {
           heading.innerText = 'Log In as a Student';
+          subheading.innerText = 'Enter your email and password to access your student portal.';
           document.getElementById('form-login-student').style.display = 'block';
         } else if (role === 'club') {
           heading.innerText = 'Log In as a Club Admin';
+          subheading.innerText = 'Enter your club administrator credentials.';
           document.getElementById('form-login-club').style.display = 'block';
         } else if (role === 'super_admin') {
           heading.innerText = 'Log In as the Super Admin';
+          subheading.innerText = 'Access the platform administration console.';
           document.getElementById('form-login-super-admin').style.display = 'block';
         }
       }
