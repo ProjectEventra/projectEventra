@@ -940,7 +940,7 @@ body.page-home-light {
   --home-brown-accent: #a67249;
   --home-brown-muted: #665142;
   --home-border: #d9c7b2;
-  --home-font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --home-font-display: 'Space Grotesk', 'Inter', sans-serif;
 
   /* Harmonize theme variables on the front page only */
   --text-main: #3e2718;
@@ -1040,10 +1040,10 @@ body.page-home-light .pillar-icon-square {
 body.page-home-light .home-hero-title {
   font-family: var(--home-font-display);
   font-size: 3.75rem;
-  font-weight: 800;
-  line-height: 1.12;
+  font-weight: 700;
+  line-height: 1.08;
   margin-bottom: 1.5rem;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.03em;
   color: var(--home-brown-dark);
 }
 
