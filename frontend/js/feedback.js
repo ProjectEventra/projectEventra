@@ -10,11 +10,7 @@ function initFeedback() {
       <div class="modal-box">
         <button class="modal-close-btn" onclick="closeFeedbackModal()">&times;</button>
         <div style="margin-bottom:1.5rem;">
-          <div class="badge badge-cyan" style="margin-bottom:0.5rem;">Campus Feedback</div>
           <h3 style="font-size:1.4rem;">Share Your Experience</h3>
-          <p style="font-size:0.9rem; color:var(--text-muted); margin-top:0.3rem;">
-            Help university clubs and student affairs improve future events.
-          </p>
         </div>
 
         <form id="feedback-form" onsubmit="handleFeedbackSubmit(event)">
