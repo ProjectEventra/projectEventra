@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Events Catalog — Eventra</title>
   <meta name="description" content="Discover and register for university club events, hackathons, seminars, and cultural festivals on Eventra.">
-  <link rel="stylesheet" href="css/main.css">
-  <link rel="stylesheet" href="css/animations.css">
+  <link rel="stylesheet" href="css/main.css?v=2">
+  <link rel="stylesheet" href="css/animations.css?v=2">
 </head>
 <body>
 
@@ -31,7 +31,7 @@
         <div style="display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between;">
           
           <!-- Search Bar -->
-          <div style="flex: 1; min-width: 280px; position: relative;">
+          <div style="flex: 1; min-width: min(100%, 240px); position: relative;">
             <input 
               type="text" 
               id="event-search-input" 
@@ -63,7 +63,7 @@
 
       <!-- Events Grid View -->
       <div id="events-grid-view">
-        <div id="all-events-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 1.75rem;">
+        <div id="all-events-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 1.75rem;">
           <!-- Dynamically populated -->
         </div>
       </div>
@@ -92,8 +92,8 @@
 
   <!-- Scripts -->
   <script src="js/api.js"></script>
-  <script src="js/navbar.js"></script>
-  <script src="js/events.js"></script>
+  <script src="js/navbar.js?v=2"></script>
+  <script src="js/events.js?v=2"></script>
   <script src="js/feedback.js"></script>
   <script>
     document.addEventListener('DOMContentLoaded', () => {

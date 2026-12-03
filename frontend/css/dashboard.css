@@ -406,16 +406,31 @@
   .dashboard-sidebar {
     width: 100%;
     border-right: none;
-    border-bottom: 1px solid #1e293b;
-    padding: 1.25rem;
+    border-bottom: 1px solid #d2bca4;
+    padding: 1.25rem 1rem;
   }
   .sidebar-menu {
     flex-direction: row;
     overflow-x: auto;
     padding-bottom: 0.5rem;
   }
+  .sidebar-item {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
   .dashboard-main {
-    padding: 1.5rem;
+    padding: 1.25rem 1rem;
+  }
+  .dashboard-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+  .field-item-row {
+    grid-template-columns: 1fr;
+  }
+  .wizard-box {
+    padding: 1.35rem;
   }
   .ticket-pass {
     flex-direction: column;

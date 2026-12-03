@@ -50,6 +50,28 @@ function initNavbar() {
     `;
   }
 
+  let mobileAuthActions = '';
+  if (user) {
+    let portalUrl = 'dashboard-student.html';
+    let portalLabel = 'Student Portal';
+    if (user.role === 'club_admin') {
+      portalUrl = 'dashboard-club.html';
+      portalLabel = 'Club Portal';
+    } else if (user.role === 'super_admin') {
+      portalUrl = 'dashboard-admin.html';
+      portalLabel = 'Admin Console';
+    }
+    mobileAuthActions = `
+      <a href="${portalUrl}" class="btn btn-sm btn-primary" style="width:100%;">${portalLabel}</a>
+      <button class="btn btn-sm btn-glass" onclick="handleLogout()" style="width:100%;">Sign Out</button>
+    `;
+  } else {
+    mobileAuthActions = `
+      <a href="auth.html?action=login" class="btn btn-sm btn-glass" style="width:100%;">Log In</a>
+      <a href="auth.html?action=signup" class="btn btn-sm btn-primary" style="width:100%;">Sign Up</a>
+    `;
+  }
+
   navContainer.innerHTML = `
     <nav class="navbar" id="main-nav">
       <div class="container navbar-inner">
@@ -68,9 +90,30 @@ function initNavbar() {
         <div class="nav-actions">
           ${userActions}
         </div>
+
+        <button class="mobile-menu-btn" id="mobile-menu-toggle" aria-label="Toggle Menu" aria-expanded="false">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+        </button>
+      </div>
+
+      <div class="mobile-nav-drawer" id="mobile-nav-drawer">
+        <div class="mobile-nav-links">
+          <a href="index.html" class="nav-link ${currentPath.endsWith('index.html') || currentPath.endsWith('/') ? 'active' : ''}">Home</a>
+          <a href="events.html" class="nav-link ${currentPath.includes('event') ? 'active' : ''}">Events</a>
+          <a href="clubs.html" class="nav-link ${currentPath.includes('club') && !currentPath.includes('dashboard') ? 'active' : ''}">Clubs</a>
+          <button class="nav-link" onclick="toggleMobileNav(false); openFeedbackModal();" style="text-align:left; background:transparent; border:none; cursor:pointer; font-family:inherit;">Feedback</button>
+        </div>
+        <div class="mobile-nav-auth">
+          ${mobileAuthActions}
+        </div>
       </div>
     </nav>
   `;
+
+  const menuBtn = document.getElementById('mobile-menu-toggle');
+  if (menuBtn) {
+    menuBtn.addEventListener('click', () => toggleMobileNav());
+  }
 
   // Scroll effect on navbar
   window.addEventListener('scroll', () => {
@@ -83,6 +126,15 @@ function initNavbar() {
       }
     }
   });
+}
+
+function toggleMobileNav(forceState) {
+  const drawer = document.getElementById('mobile-nav-drawer');
+  const btn = document.getElementById('mobile-menu-toggle');
+  if (!drawer) return;
+  const shouldOpen = typeof forceState === 'boolean' ? forceState : !drawer.classList.contains('open');
+  drawer.classList.toggle('open', shouldOpen);
+  if (btn) btn.setAttribute('aria-expanded', String(shouldOpen));
 }
 
 async function handleLogout() {
