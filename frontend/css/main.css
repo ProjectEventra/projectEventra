@@ -1283,13 +1283,14 @@ body.page-home-light .btn-hero-link:hover {
   transform: translateX(3px);
 }
 
-/* Floating Dark-Espresso Inset Card inside Hero Box */
+/* Right-Side Live Metrics Panel (No Inner Box — Cleanly Integrated on Hero Banner) */
 body.page-home-light .home-hero-inset-card {
-  background: rgba(38, 22, 12, 0.92);
-  border: 1px solid rgba(255, 246, 235, 0.14);
-  border-radius: 14px;
-  padding: 1.65rem 1.75rem;
-  box-shadow: 0 16px 34px rgba(24, 13, 6, 0.32);
+  background: transparent;
+  border: none;
+  border-left: 1px solid rgba(255, 248, 238, 0.24);
+  border-radius: 0;
+  padding: 0.25rem 0 0.25rem 2.25rem;
+  box-shadow: none;
   color: #fffdf9;
 }
 
@@ -1310,21 +1311,21 @@ body.page-home-light .hero-inset-icon {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 3px 10px rgba(32, 18, 9, 0.2);
 }
 
 body.page-home-light .hero-inset-title {
   font-family: var(--home-font-display);
-  font-size: 1.18rem;
+  font-size: 1.22rem;
   font-weight: 700;
   color: #fffdf9;
   margin-bottom: 0.3rem;
 }
 
 body.page-home-light .hero-inset-desc {
-  font-size: 0.86rem;
+  font-size: 0.88rem;
   line-height: 1.5;
-  color: rgba(255, 245, 232, 0.78);
+  color: rgba(255, 250, 244, 0.88);
   margin: 0;
 }
 
@@ -1333,14 +1334,14 @@ body.page-home-light .hero-inset-link {
   align-items: center;
   gap: 0.4rem;
   margin-top: 1.25rem;
-  font-size: 0.88rem;
+  font-size: 0.9rem;
   font-weight: 700;
-  color: #f5dec2;
-  transition: color var(--transition-fast), transform var(--transition-fast);
+  color: #fffdf9;
+  transition: opacity var(--transition-fast), transform var(--transition-fast);
 }
 
 body.page-home-light .hero-inset-link:hover {
-  color: #ffffff;
+  opacity: 0.88;
   transform: translateX(3px);
 }
 
@@ -1369,13 +1370,13 @@ body.page-home-light .pillar-card-desc {
   color: var(--home-brown-muted);
 }
 
-/* Hero Metrics inside Inset Card */
+/* Hero Metrics inside Right Panel */
 body.page-home-light .home-metrics-bar {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 0.75rem;
-  border-top: 1px solid rgba(255, 245, 232, 0.14);
-  border-bottom: 1px solid rgba(255, 245, 232, 0.14);
+  border-top: 1px solid rgba(255, 248, 238, 0.24);
+  border-bottom: 1px solid rgba(255, 248, 238, 0.24);
   padding: 1rem 0;
   text-align: left;
 }
@@ -1390,7 +1391,7 @@ body.page-home-light .home-metric-value {
 
 body.page-home-light .home-metric-label {
   font-size: 0.7rem;
-  color: rgba(255, 245, 232, 0.72);
+  color: rgba(255, 250, 244, 0.82);
   text-transform: uppercase;
   letter-spacing: 0.05em;
   font-weight: 600;
@@ -1522,6 +1523,11 @@ body.page-home-light .footer-bottom {
     grid-template-columns: 1fr;
     gap: 2rem;
   }
+  body.page-home-light .home-hero-inset-card {
+    border-left: none;
+    border-top: 1px solid rgba(255, 248, 238, 0.24);
+    padding: 1.75rem 0 0;
+  }
   body.page-home-light .home-hero-title {
     font-size: 2.25rem;
   }
@@ -1546,7 +1552,7 @@ body.page-home-light .footer-bottom {
     margin-bottom: 1.5rem;
   }
   body.page-home-light .home-hero-inset-card {
-    padding: 1.35rem 1.25rem;
+    padding: 1.35rem 0 0;
   }
   body.page-home-light .home-metrics-bar {
     gap: 0.65rem;
