@@ -7,7 +7,7 @@
   <meta name="description" content="All clubs/events revolving around one platform. Innovation, collaboration and leadership. Discover, host, and register for university events.">
 
   <!-- Core Stylesheets -->
-  <link rel="stylesheet" href="css/main.css?v=2">
+  <link rel="stylesheet" href="css/main.css?v=3">
   <link rel="stylesheet" href="css/animations.css?v=2">
 </head>
 <body class="page-home-light">
@@ -16,52 +16,72 @@
   <div id="navbar-container"></div>
 
   <!-- Hero Section -->
-  <section class="section section-home-cream hero-section" style="padding-top: 9rem; padding-bottom: 5.5rem; min-height: 72vh; display: flex; align-items: center;">
+  <section class="section section-home-cream hero-section">
     <div class="container">
-      <div style="max-width: 1180px; margin: 0 auto; text-align: center;">
-        
-        <!-- Hero Text Content -->
-        <div>
-          <div class="section-badge">
-            <span style="font-size:0.9rem;">✨</span>
-            <span>University Event Ecosystem</span>
+      <div class="home-hero-box">
+        <div class="home-hero-box-grid">
+
+          <!-- Left Column: Main Hero Copy & Actions -->
+          <div class="home-hero-left">
+            <div class="home-hero-eyebrow">University Event Ecosystem</div>
+
+            <h1 class="home-hero-title">
+              All clubs &amp; events <span class="home-title-accent-1">revolving around</span> one platform.
+            </h1>
+
+            <p class="home-hero-subtitle">
+              <strong>Innovation, collaboration and leadership.</strong> Experience the central gravitational hub where university societies host hackathons, cultural fests, and workshops.
+            </p>
+
+            <div class="home-hero-actions">
+              <a href="events.html" class="btn btn-hero-white">
+                <span>Explore Campus Events</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+              </a>
+              <a href="auth.html?mode=club" class="btn-hero-link">
+                <span>Register Your Club</span>
+                <span aria-hidden="true">&rarr;</span>
+              </a>
+            </div>
           </div>
 
-          <h1 class="home-hero-title">
-            All clubs &amp; events <span class="home-title-accent-1">revolving around</span> <span class="home-title-accent-2">one platform.</span>
-          </h1>
+          <!-- Right Column: Inset Highlight & Live Metrics Card -->
+          <div class="home-hero-inset-card">
+            <div class="hero-inset-top">
+              <div class="hero-inset-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+              </div>
+              <div>
+                <h3 class="hero-inset-title">Live Campus Pulse</h3>
+                <p class="hero-inset-desc">
+                  Real-time overview of active societies, scheduled events, and participating students.
+                </p>
+              </div>
+            </div>
 
-          <p class="home-hero-subtitle">
-            <strong>Innovation, collaboration and leadership.</strong> Experience the central gravitational hub where university societies host hackathons, cultural fests, and workshops.
-          </p>
+            <!-- Quick Metrics -->
+            <div class="home-metrics-bar">
+              <div>
+                <div class="home-metric-value" id="stat-clubs-hero">0</div>
+                <div class="home-metric-label">Active Clubs</div>
+              </div>
+              <div>
+                <div class="home-metric-value" id="stat-events-hero">0</div>
+                <div class="home-metric-label">Campus Events</div>
+              </div>
+              <div>
+                <div class="home-metric-value" id="stat-students-hero">0</div>
+                <div class="home-metric-label">Students</div>
+              </div>
+            </div>
 
-          <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem; margin-bottom: 3rem;">
-            <a href="events.html" class="btn btn-lg btn-primary">
-              <span>Explore Campus Events</span>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+            <a href="auth.html?mode=club" class="hero-inset-link">
+              <span>Register a university club</span>
+              <span aria-hidden="true">&rarr;</span>
             </a>
-            <a href="auth.html?mode=club" class="btn btn-lg btn-glass">
-              <span>Register Your Club</span>
-            </a>
           </div>
 
-          <!-- Quick Metrics -->
-          <div class="home-metrics-bar">
-            <div>
-              <div class="home-metric-value metric-accent-1" id="stat-clubs-hero">0</div>
-              <div class="home-metric-label">Active Clubs</div>
-            </div>
-            <div>
-              <div class="home-metric-value metric-accent-2" id="stat-events-hero">0</div>
-              <div class="home-metric-label">Campus Events</div>
-            </div>
-            <div>
-              <div class="home-metric-value metric-accent-3" id="stat-students-hero">0</div>
-              <div class="home-metric-label">Registered Students</div>
-            </div>
-          </div>
         </div>
-
       </div>
     </div>
   </section>
