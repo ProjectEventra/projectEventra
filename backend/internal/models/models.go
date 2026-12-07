@@ -68,8 +68,9 @@ type Event struct {
 	Name                 string    `json:"name" db:"name"`
 	ShortDescription     *string   `json:"short_description,omitempty" db:"short_description"`
 	Description          *string   `json:"description,omitempty" db:"description"`
-	EventDate            time.Time `json:"event_date" db:"event_date"`
-	RegistrationDeadline time.Time `json:"registration_deadline" db:"registration_deadline"`
+	EventDate            time.Time  `json:"event_date" db:"event_date"`
+	EndDate              *time.Time `json:"end_date,omitempty" db:"end_date"`
+	RegistrationDeadline time.Time  `json:"registration_deadline" db:"registration_deadline"`
 	Venue                *string   `json:"venue,omitempty" db:"venue"`
 	ParticipationType    string    `json:"participation_type" db:"participation_type"`
 	MinGroupSize         int       `json:"min_group_size" db:"min_group_size"`

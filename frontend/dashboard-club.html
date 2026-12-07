@@ -492,14 +492,20 @@
       }
 
       const startVal = document.getElementById('ev-start').value;
+      const endVal = document.getElementById('ev-end').value;
       const deadlineVal = document.getElementById('ev-deadline').value;
-      if (!startVal || !deadlineVal) {
-        window.showToast('Please select both Start Time and Registration Deadline', 'error');
+      if (!startVal || !endVal || !deadlineVal) {
+        window.showToast('Please select Start Time, End Time, and Registration Deadline', 'error');
         return;
       }
 
       const startDateObj = new Date(startVal);
+      const endDateObj = new Date(endVal);
       const deadlineDateObj = new Date(deadlineVal);
+      if (endDateObj < startDateObj) {
+        window.showToast('End time cannot be before the event start time', 'error');
+        return;
+      }
       if (deadlineDateObj > startDateObj) {
         window.showToast('Registration deadline must be before or on the event start time', 'error');
         return;
@@ -531,6 +537,7 @@
         venue: document.getElementById('ev-venue').value.trim(),
         description: document.getElementById('ev-description').value.trim(),
         event_date: startDateObj.toISOString(),
+        end_date: endDateObj.toISOString(),
         registration_deadline: deadlineDateObj.toISOString(),
         max_participants: capacityVal,
         participation_type: participationType,

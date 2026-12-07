@@ -295,15 +295,19 @@
       document.getElementById('detail-venue').innerText = currentEvent.venue || 'Campus Auditorium';
 
       const rawStart = currentEvent.event_date || currentEvent.start_time || new Date();
-      const rawEnd = currentEvent.end_time || currentEvent.event_date || new Date();
+      const rawEnd = currentEvent.end_date || currentEvent.end_time || null;
       const startDate = new Date(rawStart);
-      const endDate = new Date(rawEnd);
       document.getElementById('detail-start-time').innerText = startDate.toLocaleString('en-US', {
         weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit'
       });
-      document.getElementById('detail-end-time').innerText = endDate.toLocaleString('en-US', {
-        weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit'
-      });
+      if (rawEnd) {
+        const endDate = new Date(rawEnd);
+        document.getElementById('detail-end-time').innerText = endDate.toLocaleString('en-US', {
+          weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit'
+        });
+      } else {
+        document.getElementById('detail-end-time').innerText = 'Not specified';
+      }
 
       // Deadline String
       const deadline = new Date(currentEvent.registration_deadline || new Date());
@@ -363,6 +367,19 @@
 
     function setupRegistrationCard() {
       const user = window.api.getUser();
+      const regColumn = document.getElementById('register');
+      const detailGrid = document.querySelector('.event-detail-grid');
+
+      // Club Admins and Super Admins should not see event registration options
+      if (user && (user.role === 'club_admin' || user.role === 'super_admin')) {
+        if (regColumn) regColumn.style.display = 'none';
+        if (detailGrid) detailGrid.style.gridTemplateColumns = '1fr';
+        return;
+      }
+
+      if (regColumn) regColumn.style.display = '';
+      if (detailGrid) detailGrid.style.gridTemplateColumns = '';
+
       const isExpired = new Date(currentEvent.registration_deadline) <= new Date();
 
       const registeredBox = document.getElementById('reg-state-registered');
@@ -390,38 +407,8 @@
         return;
       }
 
-      if (user.role !== 'student') {
-        guestBox.style.display = 'block';
-        guestBox.innerHTML = `
-          <div style="font-size: 2.2rem; margin-bottom: 0.75rem;">🎓</div>
-          <h4 style="font-size: 1.15rem; margin-bottom: 0.5rem;">Student Account Required</h4>
-          <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 0;">
-            Event registration is available for Student accounts. You are currently signed in as <strong>${escapeHtml(user.role.replace('_', ' '))}</strong>.
-          </p>
-        `;
-        return;
-      }
-
       // User is logged in as student and registration is open!
       activeForm.style.display = 'block';
-
-      // Setup Custom Fields
-      const fieldsContainer = document.getElementById('custom-fields-container');
-      fieldsContainer.innerHTML = '';
-      if (Array.isArray(currentEvent.custom_fields) && currentEvent.custom_fields.length > 0) {
-        currentEvent.custom_fields.forEach(field => {
-          const fieldLabel = field.field_name || field.label || field.name || 'Question';
-          const fieldType = field.field_type || field.type || 'text';
-          const isReq = Boolean(field.is_required ?? field.required);
-          const div = document.createElement('div');
-          div.className = 'form-group';
-          div.innerHTML = `
-            <label class="form-label">${escapeHtml(fieldLabel)} ${isReq ? '<span class="required">*</span>' : ''}</label>
-            <input type="${escapeHtml(fieldType)}" class="form-control custom-field-input" data-field-name="${escapeHtml(fieldLabel)}" placeholder="Enter ${escapeHtml(fieldLabel)}" ${isReq ? 'required' : ''}>
-          `;
-          fieldsContainer.appendChild(div);
-        });
-      }
 
       // Setup Group vs Individual vs Both
       const participationType = getParticipationType();
@@ -432,14 +419,64 @@
         bothSelector.style.display = 'block';
         document.getElementById('reg-mode-choice').value = 'individual';
         groupSection.style.display = 'none';
+        renderLeaderCustomFields(false);
       } else if (participationType === 'group') {
         bothSelector.style.display = 'none';
         groupSection.style.display = 'block';
+        renderLeaderCustomFields(true);
         initTeammateFields();
       } else {
         bothSelector.style.display = 'none';
         groupSection.style.display = 'none';
+        renderLeaderCustomFields(false);
       }
+    }
+
+    function renderLeaderCustomFields(isGroupMode) {
+      const fieldsContainer = document.getElementById('custom-fields-container');
+      fieldsContainer.innerHTML = '';
+      if (!Array.isArray(currentEvent.custom_fields) || currentEvent.custom_fields.length === 0) {
+        return;
+      }
+
+      if (isGroupMode) {
+        const heading = document.createElement('div');
+        heading.style.cssText = 'font-size: 0.82rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 0.65rem;';
+        heading.innerText = 'Your Answers (Team Leader)';
+        fieldsContainer.appendChild(heading);
+      }
+
+      currentEvent.custom_fields.forEach(field => {
+        const fieldLabel = field.field_name || field.label || field.name || 'Question';
+        const fieldType = field.field_type || field.type || 'text';
+        const isReq = Boolean(field.is_required ?? field.required);
+        const div = document.createElement('div');
+        div.className = 'form-group';
+        div.innerHTML = `
+          <label class="form-label">${escapeHtml(fieldLabel)} ${isReq ? '<span class="required">*</span>' : ''}</label>
+          <input type="${escapeHtml(fieldType)}" class="form-control custom-field-input" data-field-name="${escapeHtml(fieldLabel)}" placeholder="Enter ${escapeHtml(fieldLabel)}" ${isReq ? 'required' : ''}>
+        `;
+        fieldsContainer.appendChild(div);
+      });
+    }
+
+    function buildTeammateCustomFieldsHtml(isRequiredRow) {
+      if (!Array.isArray(currentEvent.custom_fields) || currentEvent.custom_fields.length === 0) {
+        return '';
+      }
+      return currentEvent.custom_fields.map(field => {
+        const fieldLabel = field.field_name || field.label || field.name || 'Question';
+        const fieldType = field.field_type || field.type || 'text';
+        const isReq = Boolean(field.is_required ?? field.required);
+        return `
+          <div style="margin-top: 0.2rem;">
+            <label style="display:block; font-size:0.78rem; font-weight:600; color:var(--text-main); margin-bottom:0.2rem;">
+              ${escapeHtml(fieldLabel)} ${isReq ? '<span class="required">*</span>' : ''}
+            </label>
+            <input type="${escapeHtml(fieldType)}" class="form-control teammate-custom-field-input" data-field-name="${escapeHtml(fieldLabel)}" data-required="${isReq ? 'true' : 'false'}" placeholder="Enter ${escapeHtml(fieldLabel)}" ${isReq && isRequiredRow ? 'required' : ''}>
+          </div>
+        `;
+      }).join('');
     }
 
     function toggleGroupSectionForBoth() {
@@ -447,9 +484,11 @@
       const groupSection = document.getElementById('group-reg-section');
       if (mode === 'group') {
         groupSection.style.display = 'block';
+        renderLeaderCustomFields(true);
         initTeammateFields();
       } else {
         groupSection.style.display = 'none';
+        renderLeaderCustomFields(false);
       }
     }
 
@@ -473,9 +512,13 @@
     function updateAddTeammateButton() {
       const maxSize = Math.max(2, currentEvent.max_group_size || 4);
       const maxAdditional = Math.max(1, maxSize - 1);
-      const currentRows = document.querySelectorAll('#teammates-list .teammate-row').length;
+      const rows = document.querySelectorAll('#teammates-list .teammate-row');
+      rows.forEach((row, idx) => {
+        const label = row.querySelector('.teammate-row-label');
+        if (label) label.innerText = `Teammate ${idx + 1}`;
+      });
       const btn = document.getElementById('btn-add-teammate');
-      if (btn) btn.style.display = currentRows >= maxAdditional ? 'none' : 'inline-flex';
+      if (btn) btn.style.display = rows.length >= maxAdditional ? 'none' : 'inline-flex';
     }
 
     function addTeammateField(isRequired = false) {
@@ -493,11 +536,12 @@
       row.style.cssText = 'background: #f5ede2; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 0.75rem; display: flex; flex-direction: column; gap: 0.45rem;';
       row.innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:center;">
-          <span style="font-size:0.78rem; font-weight:700; color:var(--text-muted);">Teammate ${count}</span>
+          <span class="teammate-row-label" style="font-size:0.78rem; font-weight:700; color:var(--text-muted);">Teammate ${count}</span>
           ${!isRequired ? '<button type="button" class="btn btn-sm btn-danger" style="padding:0.15rem 0.45rem; font-size:0.72rem;" onclick="this.closest(\'.teammate-row\').remove(); updateAddTeammateButton();">✕</button>' : ''}
         </div>
         <input type="text" class="form-control teammate-name-input" placeholder="Full Name *" ${isRequired ? 'required' : ''}>
         <input type="text" class="form-control teammate-id-input" placeholder="Student ID or Email (Optional)">
+        ${buildTeammateCustomFieldsHtml(isRequired)}
       `;
       list.appendChild(row);
       updateAddTeammateButton();
@@ -509,7 +553,7 @@
       submitBtn.disabled = true;
       submitBtn.innerText = 'Registering...';
 
-      // Gather custom fields
+      // Gather leader/individual custom fields
       const customFieldsData = {};
       const inputs = document.querySelectorAll('.custom-field-input');
       inputs.forEach(inp => {
@@ -535,21 +579,34 @@
           const members = [{
             member_name: leaderName,
             member_email: user.email || '',
-            member_registration_number: user.registration_number || user.student_id || ''
+            member_registration_number: user.registration_number || user.student_id || '',
+            custom_fields_data: customFieldsData
           }];
 
-          document.querySelectorAll('#teammates-list .teammate-row').forEach(row => {
+          const teammateRows = document.querySelectorAll('#teammates-list .teammate-row');
+          for (const row of teammateRows) {
             const mName = row.querySelector('.teammate-name-input').value.trim();
             const mIdent = row.querySelector('.teammate-id-input').value.trim();
             if (mName) {
+              const memberCustomData = {};
+              const mInputs = row.querySelectorAll('.teammate-custom-field-input');
+              for (const inp of mInputs) {
+                const fieldName = inp.getAttribute('data-field-name');
+                const val = inp.value.trim();
+                if (inp.getAttribute('data-required') === 'true' && !val) {
+                  throw new Error(`Please enter "${fieldName}" for ${mName}`);
+                }
+                memberCustomData[fieldName] = val;
+              }
               const isEmail = mIdent.includes('@');
               members.push({
                 member_name: mName,
                 member_email: isEmail ? mIdent : '',
-                member_registration_number: isEmail ? '' : mIdent
+                member_registration_number: isEmail ? '' : mIdent,
+                custom_fields_data: memberCustomData
               });
             }
-          });
+          }
 
           const minSize = Math.max(2, currentEvent.min_group_size || 2);
           const maxSize = Math.max(minSize, currentEvent.max_group_size || 4);

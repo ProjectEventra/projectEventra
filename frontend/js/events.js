@@ -98,7 +98,7 @@ function createEventCard(event) {
 
       <div style="display:flex; gap:0.75rem;">
         <a href="event-detail.html?id=${event.id}" class="btn btn-sm btn-glass" style="flex:1;">View Details</a>
-        ${isExpired ? `
+        ${(window.api && window.api.getUser && ['club_admin', 'super_admin'].includes(window.api.getUser()?.role)) ? '' : isExpired ? `
           <button class="btn btn-sm btn-glass" disabled style="opacity:0.5; flex:1;">Closed</button>
         ` : event.is_registered ? `
           <span class="btn btn-sm btn-success" style="flex:1;">Registered ✓</span>

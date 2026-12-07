@@ -141,6 +141,19 @@ func (h *ClubAdminHandler) CreateEvent(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "Invalid event date format (use RFC3339)")
 		return
 	}
+	var endDatePtr *time.Time
+	if req.EndDate != "" {
+		parsedEnd, err := time.Parse(time.RFC3339, req.EndDate)
+		if err != nil {
+			writeError(w, http.StatusBadRequest, "Invalid end date format (use RFC3339)")
+			return
+		}
+		if parsedEnd.Before(eventDate) {
+			writeError(w, http.StatusBadRequest, "Event end time must be after or equal to the start time")
+			return
+		}
+		endDatePtr = &parsedEnd
+	}
 	deadline, err := time.Parse(time.RFC3339, req.RegistrationDeadline)
 	if err != nil {
 		writeError(w, http.StatusBadRequest, "Invalid deadline format (use RFC3339)")
@@ -183,6 +196,7 @@ func (h *ClubAdminHandler) CreateEvent(w http.ResponseWriter, r *http.Request) {
 		ShortDescription:     shortDesc,
 		Description:          desc,
 		EventDate:            eventDate,
+		EndDate:              endDatePtr,
 		RegistrationDeadline: deadline,
 		Venue:                venue,
 		ParticipationType:    req.ParticipationType,

@@ -26,10 +26,10 @@ func NewEventRepository(pool *pgxpool.Pool) *EventRepository {
 // Create inserts a new event
 func (r *EventRepository) Create(ctx context.Context, event *models.Event) error {
 	query := `
-		INSERT INTO events (id, club_id, name, short_description, description, event_date, registration_deadline,
+		INSERT INTO events (id, club_id, name, short_description, description, event_date, end_date, registration_deadline,
 			venue, participation_type, min_group_size, max_group_size, max_participants,
 			registration_fee, has_fee, fee_instructions, rules, status, created_at, updated_at)
-		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19)`
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20)`
 
 	event.ID = uuid.New()
 	event.CreatedAt = time.Now()
@@ -37,7 +37,7 @@ func (r *EventRepository) Create(ctx context.Context, event *models.Event) error
 
 	_, err := r.pool.Exec(ctx, query,
 		event.ID, event.ClubID, event.Name, event.ShortDescription, event.Description,
-		event.EventDate, event.RegistrationDeadline, event.Venue,
+		event.EventDate, event.EndDate, event.RegistrationDeadline, event.Venue,
 		event.ParticipationType, event.MinGroupSize, event.MaxGroupSize, event.MaxParticipants,
 		event.RegistrationFee, event.HasFee, event.FeeInstructions, event.Rules,
 		event.Status, event.CreatedAt, event.UpdatedAt)
@@ -50,7 +50,7 @@ func (r *EventRepository) Create(ctx context.Context, event *models.Event) error
 // GetByID retrieves an event with club name and registration count
 func (r *EventRepository) GetByID(ctx context.Context, id uuid.UUID) (*models.Event, error) {
 	query := `
-		SELECT e.id, e.club_id, e.name, e.short_description, e.description, e.event_date,
+		SELECT e.id, e.club_id, e.name, e.short_description, e.description, e.event_date, e.end_date,
 			e.registration_deadline, e.venue, e.participation_type, e.min_group_size, e.max_group_size,
 			e.max_participants, e.registration_fee, e.has_fee, e.fee_instructions, e.rules,
 			e.status, e.created_at, e.updated_at,
@@ -64,7 +64,7 @@ func (r *EventRepository) GetByID(ctx context.Context, id uuid.UUID) (*models.Ev
 	event := &models.Event{}
 	err := r.pool.QueryRow(ctx, query, id).Scan(
 		&event.ID, &event.ClubID, &event.Name, &event.ShortDescription, &event.Description,
-		&event.EventDate, &event.RegistrationDeadline, &event.Venue,
+		&event.EventDate, &event.EndDate, &event.RegistrationDeadline, &event.Venue,
 		&event.ParticipationType, &event.MinGroupSize, &event.MaxGroupSize,
 		&event.MaxParticipants, &event.RegistrationFee, &event.HasFee, &event.FeeInstructions,
 		&event.Rules, &event.Status, &event.CreatedAt, &event.UpdatedAt,
@@ -117,7 +117,7 @@ func (r *EventRepository) List(ctx context.Context, clubID *uuid.UUID, status, s
 	listArgs = append(listArgs, pageSize, offset)
 
 	query := fmt.Sprintf(`
-		SELECT e.id, e.club_id, e.name, e.short_description, e.description, e.event_date,
+		SELECT e.id, e.club_id, e.name, e.short_description, e.description, e.event_date, e.end_date,
 			e.registration_deadline, e.venue, e.participation_type, e.min_group_size, e.max_group_size,
 			e.max_participants, e.registration_fee, e.has_fee, e.fee_instructions, e.rules,
 			e.status, e.created_at, e.updated_at,
@@ -141,7 +141,7 @@ func (r *EventRepository) List(ctx context.Context, clubID *uuid.UUID, status, s
 		var e models.Event
 		err := rows.Scan(
 			&e.ID, &e.ClubID, &e.Name, &e.ShortDescription, &e.Description,
-			&e.EventDate, &e.RegistrationDeadline, &e.Venue,
+			&e.EventDate, &e.EndDate, &e.RegistrationDeadline, &e.Venue,
 			&e.ParticipationType, &e.MinGroupSize, &e.MaxGroupSize,
 			&e.MaxParticipants, &e.RegistrationFee, &e.HasFee, &e.FeeInstructions,
 			&e.Rules, &e.Status, &e.CreatedAt, &e.UpdatedAt,
@@ -180,7 +180,7 @@ func (r *EventRepository) ListPublicActive(ctx context.Context, search string, p
 
 	var rows pgx.Rows
 	selectFields := `
-		SELECT e.id, e.club_id, e.name, e.short_description, e.description, e.event_date,
+		SELECT e.id, e.club_id, e.name, e.short_description, e.description, e.event_date, e.end_date,
 			e.registration_deadline, e.venue, e.participation_type, e.min_group_size, e.max_group_size,
 			e.max_participants, e.registration_fee, e.has_fee, e.fee_instructions, e.rules,
 			e.status, e.created_at, e.updated_at,
@@ -207,7 +207,7 @@ func (r *EventRepository) ListPublicActive(ctx context.Context, search string, p
 		var e models.Event
 		err := rows.Scan(
 			&e.ID, &e.ClubID, &e.Name, &e.ShortDescription, &e.Description,
-			&e.EventDate, &e.RegistrationDeadline, &e.Venue,
+			&e.EventDate, &e.EndDate, &e.RegistrationDeadline, &e.Venue,
 			&e.ParticipationType, &e.MinGroupSize, &e.MaxGroupSize,
 			&e.MaxParticipants, &e.RegistrationFee, &e.HasFee, &e.FeeInstructions,
 			&e.Rules, &e.Status, &e.CreatedAt, &e.UpdatedAt,
@@ -224,7 +224,7 @@ func (r *EventRepository) ListPublicActive(ctx context.Context, search string, p
 // GetTimeline returns events in the next 7 days
 func (r *EventRepository) GetTimeline(ctx context.Context) ([]models.Event, error) {
 	query := `
-		SELECT e.id, e.club_id, e.name, e.short_description, e.description, e.event_date,
+		SELECT e.id, e.club_id, e.name, e.short_description, e.description, e.event_date, e.end_date,
 			e.registration_deadline, e.venue, e.participation_type, e.min_group_size, e.max_group_size,
 			e.max_participants, e.registration_fee, e.has_fee, e.fee_instructions, e.rules,
 			e.status, e.created_at, e.updated_at,
@@ -249,7 +249,7 @@ func (r *EventRepository) GetTimeline(ctx context.Context) ([]models.Event, erro
 		var e models.Event
 		err := rows.Scan(
 			&e.ID, &e.ClubID, &e.Name, &e.ShortDescription, &e.Description,
-			&e.EventDate, &e.RegistrationDeadline, &e.Venue,
+			&e.EventDate, &e.EndDate, &e.RegistrationDeadline, &e.Venue,
 			&e.ParticipationType, &e.MinGroupSize, &e.MaxGroupSize,
 			&e.MaxParticipants, &e.RegistrationFee, &e.HasFee, &e.FeeInstructions,
 			&e.Rules, &e.Status, &e.CreatedAt, &e.UpdatedAt,
@@ -290,6 +290,15 @@ func (r *EventRepository) Update(ctx context.Context, eventID uuid.UUID, req *mo
 			return fmt.Errorf("invalid event_date: %w", err)
 		}
 		setClauses = append(setClauses, fmt.Sprintf("event_date = $%d", argIdx))
+		args = append(args, t)
+		argIdx++
+	}
+	if req.EndDate != nil {
+		t, err := time.Parse(time.RFC3339, *req.EndDate)
+		if err != nil {
+			return fmt.Errorf("invalid end_date: %w", err)
+		}
+		setClauses = append(setClauses, fmt.Sprintf("end_date = $%d", argIdx))
 		args = append(args, t)
 		argIdx++
 	}

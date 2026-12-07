@@ -61,6 +61,7 @@ type CreateEventRequest struct {
 	ShortDescription     string                     `json:"short_description"`
 	Description          string                     `json:"description"`
 	EventDate            string                     `json:"event_date"`
+	EndDate              string                     `json:"end_date"`
 	RegistrationDeadline string                     `json:"registration_deadline"`
 	Venue                string                     `json:"venue"`
 	ParticipationType    string                     `json:"participation_type"`
@@ -89,6 +90,7 @@ type UpdateEventRequest struct {
 	ShortDescription     *string  `json:"short_description"`
 	Description          *string  `json:"description"`
 	EventDate            *string  `json:"event_date"`
+	EndDate              *string  `json:"end_date"`
 	RegistrationDeadline *string  `json:"registration_deadline"`
 	Venue                *string  `json:"venue"`
 	ParticipationType    *string  `json:"participation_type"`
