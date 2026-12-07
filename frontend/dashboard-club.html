@@ -396,7 +396,7 @@
       const tbody = document.getElementById('club-events-tbody');
       try {
         const res = await window.api.get('/club-admin/events');
-        clubEvents = res.data?.items || res.data || [];
+        clubEvents = Array.isArray(res.data?.items) ? res.data.items : (Array.isArray(res.data) ? res.data : []);
 
         // Stats
         document.getElementById('club-stat-total-events').innerText = clubEvents.length;
@@ -405,10 +405,19 @@
         const activeEvents = clubEvents.filter(ev => new Date(ev.registration_deadline) > new Date()).length;
         document.getElementById('club-stat-active-events').innerText = activeEvents;
 
-        // Populate Roster Dropdown
+        // Populate Roster Dropdown (preserve selection or auto-select first event)
         const select = document.getElementById('roster-event-select');
+        const prevSelected = select.value;
         select.innerHTML = '<option value="">-- Choose Event --</option>' + 
           clubEvents.map(e => `<option value="${e.id}">${escapeHtml(e.name || e.title || 'Untitled Event')}</option>`).join('');
+        if (prevSelected && clubEvents.some(e => e.id === prevSelected)) {
+          select.value = prevSelected;
+        } else if (clubEvents.length > 0) {
+          select.value = clubEvents[0].id;
+        }
+        if (document.getElementById('tab-roster-view').style.display === 'block' && select.value) {
+          loadEventRoster(select.value);
+        }
 
         if (clubEvents.length === 0) {
           tbody.innerHTML = `
@@ -493,6 +502,16 @@
       document.getElementById('menu-events').className = `sidebar-item ${tab === 'events' ? 'active' : ''}`;
       document.getElementById('menu-create').className = `sidebar-item ${tab === 'create' ? 'active' : ''}`;
       document.getElementById('menu-roster').className = `sidebar-item ${tab === 'roster' ? 'active' : ''}`;
+
+      if (tab === 'roster') {
+        const select = document.getElementById('roster-event-select');
+        if (!select.value && clubEvents.length > 0) {
+          select.value = clubEvents[0].id;
+        }
+        if (select.value) {
+          loadEventRoster(select.value);
+        }
+      }
     }
 
     function addCustomFieldRow() {
@@ -736,10 +755,9 @@
     }
 
     function viewEventRoster(eventId) {
-      switchClubTab('roster');
       const select = document.getElementById('roster-event-select');
       select.value = eventId;
-      loadEventRoster(eventId);
+      switchClubTab('roster');
     }
 
     async function loadEventRoster(eventId) {
