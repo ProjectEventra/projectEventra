@@ -274,6 +274,27 @@ func (h *ClubAdminHandler) UpdateEvent(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	effectiveStart := event.EventDate
+	if req.EventDate != nil && *req.EventDate != "" {
+		parsedStart, err := time.Parse(time.RFC3339, *req.EventDate)
+		if err != nil {
+			writeError(w, http.StatusBadRequest, "Invalid event date format (use RFC3339)")
+			return
+		}
+		effectiveStart = parsedStart
+	}
+	if req.EndDate != nil && *req.EndDate != "" {
+		parsedEnd, err := time.Parse(time.RFC3339, *req.EndDate)
+		if err != nil {
+			writeError(w, http.StatusBadRequest, "Invalid end date format (use RFC3339)")
+			return
+		}
+		if parsedEnd.Before(effectiveStart) {
+			writeError(w, http.StatusBadRequest, "Event end time must be after or equal to the start time")
+			return
+		}
+	}
+
 	if err := h.eventRepo.Update(r.Context(), eventID, &req); err != nil {
 		log.Printf("Error updating event: %v", err)
 		writeError(w, http.StatusInternalServerError, "Failed to update event")
@@ -403,6 +424,7 @@ func (h *ClubAdminHandler) GetEventRegistrations(w http.ResponseWriter, r *http.
 
 	totalPages := (total + pageSize - 1) / pageSize
 	writeSuccess(w, "", map[string]interface{}{
+		"event": event,
 		"registrations": models.PaginatedResponse{
 			Items:      regs,
 			Total:      total,

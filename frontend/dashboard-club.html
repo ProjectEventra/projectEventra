@@ -255,7 +255,7 @@
           </div>
         </div>
 
-        <div class="glass-card" style="padding: 1.5rem;">
+        <div class="glass-card" style="padding: 1.5rem; margin-bottom: 1.5rem;">
           <div class="table-responsive">
             <table class="data-table">
               <thead>
@@ -264,13 +264,14 @@
                   <th>Student ID</th>
                   <th>Email</th>
                   <th>Team</th>
+                  <th>Responses</th>
                   <th>Status</th>
                   <th>Registered Date</th>
                 </tr>
               </thead>
               <tbody id="roster-tbody">
                 <tr>
-                  <td colspan="6" style="text-align:center; padding:3rem; color:var(--text-muted);">
+                  <td colspan="7" style="text-align:center; padding:3rem; color:var(--text-muted);">
                     Select an event above to view attendee records.
                   </td>
                 </tr>
@@ -278,9 +279,50 @@
             </table>
           </div>
         </div>
+
+        <!-- Team Participation Details Section -->
+        <div id="roster-teams-section" style="display: none;">
+          <h3 style="font-size: 1.25rem; margin-bottom: 0.75rem; color: var(--text-main);">Team Details &amp; Member Responses</h3>
+          <div id="roster-teams-container" style="display: flex; flex-direction: column; gap: 1.25rem;"></div>
+        </div>
       </section>
 
     </main>
+  </div>
+
+  <!-- Edit Event Schedule Modal -->
+  <div class="modal-overlay" id="schedule-modal">
+    <div class="modal-box">
+      <button class="modal-close-btn" onclick="closeScheduleModal()">&times;</button>
+      <h3 style="margin-bottom: 0.5rem;">Edit Event Schedule</h3>
+      <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 1.5rem;">
+        Update the start time, end time, or registration deadline for this event.
+      </p>
+
+      <form id="edit-schedule-form" onsubmit="handleScheduleSubmit(event)">
+        <input type="hidden" id="schedule-event-id">
+
+        <div class="form-group">
+          <label class="form-label">Start Date &amp; Time <span class="required">*</span></label>
+          <input type="datetime-local" id="schedule-start" class="form-control" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">End Date &amp; Time <span class="required">*</span></label>
+          <input type="datetime-local" id="schedule-end" class="form-control" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Registration Deadline <span class="required">*</span></label>
+          <input type="datetime-local" id="schedule-deadline" class="form-control" required>
+        </div>
+
+        <div style="display:flex; justify-content:flex-end; gap:0.75rem; margin-top:1.5rem;">
+          <button type="button" class="btn btn-glass" onclick="closeScheduleModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btn-schedule-submit">Save Schedule</button>
+        </div>
+      </form>
+    </div>
   </div>
 
   <!-- Extend Deadline Modal -->
@@ -382,8 +424,12 @@
         tbody.innerHTML = clubEvents.map(ev => {
           const eventTitle = ev.name || ev.title || 'Untitled Event';
           const rawStart = ev.event_date || ev.start_time;
+          const rawEnd = ev.end_date || ev.end_time;
           const isExpired = new Date(ev.registration_deadline) <= new Date();
-          const startDate = rawStart ? new Date(rawStart).toLocaleDateString('en-US', { month:'short', day:'numeric' }) : '-';
+          const startDate = rawStart ? new Date(rawStart).toLocaleString('en-US', { month:'short', day:'numeric', hour:'2-digit', minute:'2-digit' }) : '-';
+          const endDateText = rawEnd
+            ? `End: ${new Date(rawEnd).toLocaleString('en-US', { month:'short', day:'numeric', hour:'2-digit', minute:'2-digit' })}`
+            : 'End: Not set';
           const deadlineDate = ev.registration_deadline ? new Date(ev.registration_deadline).toLocaleDateString('en-US', { month:'short', day:'numeric', hour:'2-digit', minute:'2-digit' }) : '-';
           const regCount = ev.registration_count ?? ev.current_registrations ?? 0;
           const maxCap = ev.max_participants ?? ev.max_capacity ?? '∞';
@@ -398,7 +444,10 @@
                 <div style="font-size:0.78rem; color:var(--text-dim);">${escapeHtml(ev.venue || 'Campus')}${teamBadge}</div>
               </td>
               <td><span class="badge badge-purple">${escapeHtml(ev.category || 'General')}</span></td>
-              <td>${startDate}</td>
+              <td>
+                <div style="font-size:0.84rem; color:var(--text-main);">${startDate}</div>
+                <div style="font-size:0.76rem; color:${rawEnd ? 'var(--text-dim)' : 'var(--accent-amber)'};">${endDateText}</div>
+              </td>
               <td>
                 <div style="color:${isExpired ? 'var(--accent-rose)' : 'var(--accent-cyan)'}; font-size:0.85rem; font-family:var(--font-mono);">
                   ${deadlineDate}
@@ -410,6 +459,9 @@
               </td>
               <td>
                 <div class="action-buttons">
+                  <button class="btn btn-sm btn-glass" onclick="openScheduleModal('${ev.id}')" title="Edit Start/End Time">
+                    🕒 Schedule
+                  </button>
                   <button class="btn btn-sm btn-glass" onclick="openDeadlineModal('${ev.id}', '${ev.registration_deadline}')" title="Extend Deadline">
                     ⏳ Extend
                   </button>
@@ -599,6 +651,90 @@
       }
     }
 
+    function toLocalDatetimeInputValue(isoStr) {
+      if (!isoStr) return '';
+      const d = new Date(isoStr);
+      if (isNaN(d.getTime())) return '';
+      const pad = n => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function openScheduleModal(eventId) {
+      const ev = clubEvents.find(e => e.id === eventId);
+      if (!ev) return;
+      document.getElementById('schedule-event-id').value = eventId;
+      document.getElementById('schedule-start').value = toLocalDatetimeInputValue(ev.event_date || ev.start_time);
+      document.getElementById('schedule-end').value = toLocalDatetimeInputValue(ev.end_date || ev.end_time);
+      document.getElementById('schedule-deadline').value = toLocalDatetimeInputValue(ev.registration_deadline);
+      document.getElementById('schedule-modal').classList.add('active');
+    }
+
+    function closeScheduleModal() {
+      document.getElementById('schedule-modal').classList.remove('active');
+    }
+
+    async function handleScheduleSubmit(e) {
+      e.preventDefault();
+      const eventId = document.getElementById('schedule-event-id').value;
+      const startVal = document.getElementById('schedule-start').value;
+      const endVal = document.getElementById('schedule-end').value;
+      const deadlineVal = document.getElementById('schedule-deadline').value;
+
+      const startDateObj = new Date(startVal);
+      const endDateObj = new Date(endVal);
+      const deadlineDateObj = new Date(deadlineVal);
+
+      if (endDateObj < startDateObj) {
+        window.showToast('End time cannot be before the event start time', 'error');
+        return;
+      }
+      if (deadlineDateObj > startDateObj) {
+        window.showToast('Registration deadline must be before or on the event start time', 'error');
+        return;
+      }
+
+      const btn = document.getElementById('btn-schedule-submit');
+      btn.disabled = true;
+      btn.innerText = 'Saving...';
+
+      try {
+        await window.api.put(`/club-admin/events/${eventId}`, {
+          event_date: startDateObj.toISOString(),
+          end_date: endDateObj.toISOString(),
+          registration_deadline: deadlineDateObj.toISOString()
+        });
+        window.showToast('Event schedule updated!', 'success');
+        closeScheduleModal();
+        await loadClubEvents();
+      } catch (err) {
+        window.showToast(err.message || 'Failed to update schedule', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerText = 'Save Schedule';
+      }
+    }
+
+    function formatCustomResponses(raw) {
+      if (!raw) return '<span style="color:var(--text-dim);">-</span>';
+      let obj = raw;
+      if (typeof raw === 'string') {
+        try {
+          obj = JSON.parse(raw);
+        } catch {
+          return escapeHtml(raw);
+        }
+      }
+      if (!obj || typeof obj !== 'object') return '<span style="color:var(--text-dim);">-</span>';
+      const entries = Object.entries(obj).filter(([_, v]) => v !== '' && v !== null && v !== undefined);
+      if (entries.length === 0) return '<span style="color:var(--text-dim);">-</span>';
+      return entries.map(([k, v]) => `
+        <div style="font-size:0.8rem; line-height:1.45;">
+          <span style="color:var(--text-dim);">${escapeHtml(k)}:</span>
+          <strong style="color:var(--text-main);">${escapeHtml(String(v))}</strong>
+        </div>
+      `).join('');
+    }
+
     function viewEventRoster(eventId) {
       switchClubTab('roster');
       const select = document.getElementById('roster-event-select');
@@ -607,31 +743,123 @@
     }
 
     async function loadEventRoster(eventId) {
-      if (!eventId) return;
       const tbody = document.getElementById('roster-tbody');
-      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:2rem;">Loading roster...</td></tr>';
+      const teamsSection = document.getElementById('roster-teams-section');
+      const teamsContainer = document.getElementById('roster-teams-container');
+
+      if (!eventId) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:3rem; color:var(--text-muted);">Select an event above to view attendee records.</td></tr>';
+        teamsSection.style.display = 'none';
+        teamsContainer.innerHTML = '';
+        return;
+      }
+
+      tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:2rem;">Loading roster...</td></tr>';
+      teamsSection.style.display = 'none';
+      teamsContainer.innerHTML = '';
 
       try {
         const res = await window.api.get(`/club-admin/events/${eventId}/registrations`);
         const list = res.data?.registrations?.items || res.data?.items || (Array.isArray(res.data) ? res.data : []);
+        const groups = Array.isArray(res.data?.groups) ? res.data.groups : [];
+        const groupsById = new Map(groups.map(g => [g.id, g]));
 
-        if (list.length === 0) {
-          tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:3rem; color:var(--text-muted);">No students have registered yet.</td></tr>';
+        if (list.length === 0 && groups.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:3rem; color:var(--text-muted);">No students have registered yet.</td></tr>';
           return;
         }
 
-        tbody.innerHTML = list.map(item => `
-          <tr>
-            <td><strong>${escapeHtml(item.student_name || item.name || 'Student')}</strong></td>
-            <td>${escapeHtml(item.registration_number || item.student_id || '-')}</td>
-            <td>${escapeHtml(item.student_email || item.email || '-')}</td>
-            <td>${escapeHtml(item.group_name || item.team_name || 'Individual')}</td>
-            <td><span class="badge badge-emerald">${escapeHtml(item.status || 'Confirmed')}</span></td>
-            <td>${item.created_at ? new Date(item.created_at).toLocaleDateString('en-US') : '-'}</td>
-          </tr>
-        `).join('');
+        tbody.innerHTML = list.map(item => {
+          const matchedGroup = item.group_id ? groupsById.get(item.group_id) : null;
+          const teamName = item.group_name || matchedGroup?.group_name || item.team_name || '';
+          const isTeam = Boolean(teamName) || item.registration_type === 'group';
+          const memberCount = matchedGroup?.members?.length || 0;
+          const studentId = item.student_reg_no || item.registration_number || item.student_id || '-';
+
+          const teamCell = isTeam
+            ? `<div>
+                 <span class="badge badge-purple" style="margin-bottom:0.2rem;">Team: ${escapeHtml(teamName || 'Group')}</span>
+                 ${memberCount > 0 ? `<div style="font-size:0.76rem; color:var(--text-dim);">${memberCount} member${memberCount > 1 ? 's' : ''} (Leader)</div>` : ''}
+               </div>`
+            : '<span style="color:var(--text-muted);">Individual</span>';
+
+          return `
+            <tr>
+              <td><strong>${escapeHtml(item.student_name || item.name || 'Student')}</strong></td>
+              <td><span style="font-family:var(--font-mono); font-size:0.86rem;">${escapeHtml(studentId)}</span></td>
+              <td>${escapeHtml(item.student_email || item.email || '-')}</td>
+              <td>${teamCell}</td>
+              <td>${formatCustomResponses(item.custom_fields_data)}</td>
+              <td><span class="badge badge-emerald">${escapeHtml(item.status || 'Confirmed')}</span></td>
+              <td>${item.created_at ? new Date(item.created_at).toLocaleDateString('en-US') : '-'}</td>
+            </tr>
+          `;
+        }).join('');
+
+        // Render full Team Participation details when team registrations exist
+        if (groups.length > 0) {
+          teamsSection.style.display = 'block';
+          teamsContainer.innerHTML = groups.map(group => {
+            const members = Array.isArray(group.members) ? group.members : [];
+            const leaderMeta = [group.leader_name, group.leader_reg_no ? `ID: ${group.leader_reg_no}` : '', group.leader_email].filter(Boolean).join(' • ');
+            const memberRows = members.length > 0
+              ? members.map((m, idx) => {
+                  const isLeader = idx === 0;
+                  const mId = m.member_registration_number || (isLeader ? group.leader_reg_no : '') || '-';
+                  const mEmail = m.member_email || (isLeader ? group.leader_email : '') || '-';
+                  return `
+                    <tr>
+                      <td>
+                        <span class="badge ${isLeader ? 'badge-purple' : 'badge-cyan'}">${isLeader ? 'Team Leader' : `Member ${idx + 1}`}</span>
+                      </td>
+                      <td><strong>${escapeHtml(m.member_name || '-')}</strong></td>
+                      <td><span style="font-family:var(--font-mono); font-size:0.85rem;">${escapeHtml(mId)}</span></td>
+                      <td>${escapeHtml(mEmail)}</td>
+                      <td>${formatCustomResponses(m.custom_fields_data)}</td>
+                    </tr>
+                  `;
+                }).join('')
+              : '<tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding:1rem;">No member details recorded.</td></tr>';
+
+            return `
+              <div class="glass-card" style="padding: 1.25rem 1.5rem; border-color: #cbb195;">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:0.75rem; margin-bottom:1rem; padding-bottom:0.75rem; border-bottom:1px solid var(--border-subtle);">
+                  <div>
+                    <div style="display:flex; align-items:center; gap:0.6rem; flex-wrap:wrap;">
+                      <h4 style="font-size:1.1rem; margin:0; color:var(--text-main);">${escapeHtml(group.group_name)}</h4>
+                      <span class="badge badge-emerald">${escapeHtml(group.status || 'confirmed')}</span>
+                      <span class="badge badge-purple">${members.length} Member${members.length !== 1 ? 's' : ''}</span>
+                    </div>
+                    <div style="font-size:0.82rem; color:var(--text-muted); margin-top:0.3rem;">
+                      Leader: ${escapeHtml(leaderMeta || '-')}
+                    </div>
+                  </div>
+                  <div style="font-size:0.8rem; color:var(--text-dim);">
+                    Registered: ${group.created_at ? new Date(group.created_at).toLocaleDateString('en-US') : '-'}
+                  </div>
+                </div>
+                <div class="table-responsive">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Role</th>
+                        <th>Member Name</th>
+                        <th>Student ID</th>
+                        <th>Email</th>
+                        <th>Custom Responses</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      ${memberRows}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
       } catch (err) {
-        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--accent-rose); padding:2rem;">Failed to load roster: ${err.message}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--accent-rose); padding:2rem;">Failed to load roster: ${err.message}</td></tr>`;
       }
     }
 

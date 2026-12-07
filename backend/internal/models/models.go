@@ -123,6 +123,7 @@ type Registration struct {
 	StudentName  string     `json:"student_name,omitempty"`
 	StudentRegNo string     `json:"student_reg_no,omitempty"`
 	StudentEmail string     `json:"student_email,omitempty"`
+	GroupName    string     `json:"group_name,omitempty"`
 }
 
 // RegistrationGroup represents a group registration
@@ -135,8 +136,10 @@ type RegistrationGroup struct {
 	CreatedAt    time.Time `json:"created_at" db:"created_at"`
 	UpdatedAt    time.Time `json:"updated_at" db:"updated_at"`
 	// Joined fields
-	Members    []GroupMember `json:"members,omitempty"`
-	LeaderName string        `json:"leader_name,omitempty"`
+	Members     []GroupMember `json:"members,omitempty"`
+	LeaderName  string        `json:"leader_name,omitempty"`
+	LeaderRegNo string        `json:"leader_reg_no,omitempty"`
+	LeaderEmail string        `json:"leader_email,omitempty"`
 }
 
 // GroupMember represents a member of a registration group

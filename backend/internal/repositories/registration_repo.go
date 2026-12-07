@@ -306,10 +306,12 @@ func (r *RegistrationRepository) GetByEventID(ctx context.Context, eventID uuid.
 		SELECT r.id, r.event_id, r.user_id, r.registration_type, r.group_id, r.status, r.custom_fields_data, r.created_at, r.updated_at,
 			COALESCE(sp.first_name || ' ' || sp.last_name, u.email) as student_name,
 			COALESCE(sp.registration_number, '') as student_reg_no,
-			u.email as student_email
+			u.email as student_email,
+			COALESCE(rg.group_name, '') as group_name
 		FROM registrations r
 		JOIN users u ON u.id = r.user_id
 		LEFT JOIN student_profiles sp ON sp.user_id = r.user_id
+		LEFT JOIN registration_groups rg ON rg.id = r.group_id
 		WHERE r.event_id = $1 AND r.status != 'cancelled'
 		ORDER BY r.created_at DESC
 		LIMIT $2 OFFSET $3`
@@ -326,7 +328,7 @@ func (r *RegistrationRepository) GetByEventID(ctx context.Context, eventID uuid.
 		err := rows.Scan(
 			&reg.ID, &reg.EventID, &reg.UserID, &reg.RegistrationType, &reg.GroupID,
 			&reg.Status, &reg.CustomFieldsData, &reg.CreatedAt, &reg.UpdatedAt,
-			&reg.StudentName, &reg.StudentRegNo, &reg.StudentEmail)
+			&reg.StudentName, &reg.StudentRegNo, &reg.StudentEmail, &reg.GroupName)
 		if err != nil {
 			return nil, 0, fmt.Errorf("error scanning registration: %w", err)
 		}
@@ -340,7 +342,9 @@ func (r *RegistrationRepository) GetByEventID(ctx context.Context, eventID uuid.
 func (r *RegistrationRepository) GetGroupsByEventID(ctx context.Context, eventID uuid.UUID) ([]models.RegistrationGroup, error) {
 	query := `
 		SELECT rg.id, rg.event_id, rg.group_name, rg.leader_user_id, rg.status, rg.created_at, rg.updated_at,
-			COALESCE(sp.first_name || ' ' || sp.last_name, u.email) as leader_name
+			COALESCE(sp.first_name || ' ' || sp.last_name, u.email) as leader_name,
+			COALESCE(sp.registration_number, '') as leader_reg_no,
+			u.email as leader_email
 		FROM registration_groups rg
 		JOIN users u ON u.id = rg.leader_user_id
 		LEFT JOIN student_profiles sp ON sp.user_id = rg.leader_user_id
@@ -357,7 +361,7 @@ func (r *RegistrationRepository) GetGroupsByEventID(ctx context.Context, eventID
 	for rows.Next() {
 		var g models.RegistrationGroup
 		err := rows.Scan(&g.ID, &g.EventID, &g.GroupName, &g.LeaderUserID, &g.Status,
-			&g.CreatedAt, &g.UpdatedAt, &g.LeaderName)
+			&g.CreatedAt, &g.UpdatedAt, &g.LeaderName, &g.LeaderRegNo, &g.LeaderEmail)
 		if err != nil {
 			return nil, fmt.Errorf("error scanning group: %w", err)
 		}
@@ -365,7 +369,7 @@ func (r *RegistrationRepository) GetGroupsByEventID(ctx context.Context, eventID
 		// Get members
 		memberRows, err := r.pool.Query(ctx,
 			`SELECT id, group_id, member_name, member_email, member_phone, member_registration_number, user_id, custom_fields_data, created_at
-			 FROM group_members WHERE group_id = $1`,
+			 FROM group_members WHERE group_id = $1 ORDER BY created_at ASC`,
 			g.ID)
 		if err != nil {
 			return nil, fmt.Errorf("error getting group members: %w", err)
