@@ -189,10 +189,26 @@
 
               <div class="form-group">
                 <label class="form-label">Registration Mode <span class="required">*</span></label>
-                <select id="ev-reg-type" class="form-control" required>
+                <select id="ev-reg-type" class="form-control" onchange="toggleTeamSizeFields()" required>
                   <option value="individual">Individual Participant</option>
                   <option value="group">Team / Group Registration</option>
+                  <option value="both">Both (Individual &amp; Team)</option>
                 </select>
+              </div>
+            </div>
+
+            <!-- Conditional Team Size Configuration -->
+            <div id="team-size-section" class="responsive-grid-2" style="display: none; background: #f5ede2; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 1.15rem 1.25rem; margin-bottom: 1.25rem;">
+              <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label">Minimum Team Size <span class="required">*</span></label>
+                <input type="number" id="ev-min-group" class="form-control" min="2" max="50" value="2">
+                <div class="form-hint">Minimum members required per team (at least 2).</div>
+              </div>
+
+              <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label">Maximum Team Size <span class="required">*</span></label>
+                <input type="number" id="ev-max-group" class="form-control" min="2" max="50" value="4">
+                <div class="form-hint">Maximum members allowed per team.</div>
               </div>
             </div>
 
@@ -342,7 +358,7 @@
 
         // Stats
         document.getElementById('club-stat-total-events').innerText = clubEvents.length;
-        const totalAttendees = clubEvents.reduce((acc, ev) => acc + (ev.current_registrations || 0), 0);
+        const totalAttendees = clubEvents.reduce((acc, ev) => acc + (ev.registration_count ?? ev.current_registrations ?? 0), 0);
         document.getElementById('club-stat-total-attendees').innerText = totalAttendees;
         const activeEvents = clubEvents.filter(ev => new Date(ev.registration_deadline) > new Date()).length;
         document.getElementById('club-stat-active-events').innerText = activeEvents;
@@ -350,7 +366,7 @@
         // Populate Roster Dropdown
         const select = document.getElementById('roster-event-select');
         select.innerHTML = '<option value="">-- Choose Event --</option>' + 
-          clubEvents.map(e => `<option value="${e.id}">${escapeHtml(e.title)}</option>`).join('');
+          clubEvents.map(e => `<option value="${e.id}">${escapeHtml(e.name || e.title || 'Untitled Event')}</option>`).join('');
 
         if (clubEvents.length === 0) {
           tbody.innerHTML = `
@@ -364,15 +380,22 @@
         }
 
         tbody.innerHTML = clubEvents.map(ev => {
+          const eventTitle = ev.name || ev.title || 'Untitled Event';
+          const rawStart = ev.event_date || ev.start_time;
           const isExpired = new Date(ev.registration_deadline) <= new Date();
-          const startDate = new Date(ev.start_time).toLocaleDateString('en-US', { month:'short', day:'numeric' });
-          const deadlineDate = new Date(ev.registration_deadline).toLocaleDateString('en-US', { month:'short', day:'numeric', hour:'2-digit', minute:'2-digit' });
+          const startDate = rawStart ? new Date(rawStart).toLocaleDateString('en-US', { month:'short', day:'numeric' }) : '-';
+          const deadlineDate = ev.registration_deadline ? new Date(ev.registration_deadline).toLocaleDateString('en-US', { month:'short', day:'numeric', hour:'2-digit', minute:'2-digit' }) : '-';
+          const regCount = ev.registration_count ?? ev.current_registrations ?? 0;
+          const maxCap = ev.max_participants ?? ev.max_capacity ?? '∞';
+          const teamBadge = (ev.participation_type === 'group' || ev.participation_type === 'both')
+            ? ` • Team (${ev.min_group_size || 2}–${ev.max_group_size || 4})`
+            : '';
           
           return `
             <tr>
               <td>
-                <div style="font-weight:700; color:var(--text-main);">${escapeHtml(ev.title)}</div>
-                <div style="font-size:0.78rem; color:var(--text-dim);">${escapeHtml(ev.venue || 'Campus')}</div>
+                <div style="font-weight:700; color:var(--text-main);">${escapeHtml(eventTitle)}</div>
+                <div style="font-size:0.78rem; color:var(--text-dim);">${escapeHtml(ev.venue || 'Campus')}${teamBadge}</div>
               </td>
               <td><span class="badge badge-purple">${escapeHtml(ev.category || 'General')}</span></td>
               <td>${startDate}</td>
@@ -383,7 +406,7 @@
                 ${isExpired ? '<span class="badge badge-rose" style="margin-top:0.2rem;">Expired</span>' : ''}
               </td>
               <td>
-                <strong>${ev.current_registrations || 0}</strong> / ${ev.max_capacity || 100}
+                <strong>${regCount}</strong> / ${maxCap}
               </td>
               <td>
                 <div class="action-buttons">
@@ -439,39 +462,80 @@
       container.appendChild(row);
     }
 
+    function toggleTeamSizeFields() {
+      const mode = document.getElementById('ev-reg-type').value;
+      const section = document.getElementById('team-size-section');
+      const minInput = document.getElementById('ev-min-group');
+      const maxInput = document.getElementById('ev-max-group');
+      const isTeam = mode === 'group' || mode === 'both';
+      section.style.display = isTeam ? 'grid' : 'none';
+      minInput.required = isTeam;
+      maxInput.required = isTeam;
+    }
+
     async function handleCreateEventSubmit(e) {
       e.preventDefault();
+      const participationType = document.getElementById('ev-reg-type').value;
+      const isTeam = participationType === 'group' || participationType === 'both';
+      const minGroupSize = isTeam ? (parseInt(document.getElementById('ev-min-group').value, 10) || 2) : 1;
+      const maxGroupSize = isTeam ? (parseInt(document.getElementById('ev-max-group').value, 10) || 4) : 1;
+
+      if (isTeam) {
+        if (minGroupSize < 2) {
+          window.showToast('Minimum team size must be at least 2', 'error');
+          return;
+        }
+        if (maxGroupSize < minGroupSize) {
+          window.showToast('Maximum team size cannot be less than minimum team size', 'error');
+          return;
+        }
+      }
+
+      const startVal = document.getElementById('ev-start').value;
+      const deadlineVal = document.getElementById('ev-deadline').value;
+      if (!startVal || !deadlineVal) {
+        window.showToast('Please select both Start Time and Registration Deadline', 'error');
+        return;
+      }
+
+      const startDateObj = new Date(startVal);
+      const deadlineDateObj = new Date(deadlineVal);
+      if (deadlineDateObj > startDateObj) {
+        window.showToast('Registration deadline must be before or on the event start time', 'error');
+        return;
+      }
+
       const btn = document.getElementById('btn-create-submit');
       btn.disabled = true;
       btn.innerText = 'Publishing Event...';
 
-      // Gather custom fields
+      // Gather custom fields matching backend CreateCustomFieldRequest
       const customFields = [];
-      document.querySelectorAll('.field-item-row').forEach(row => {
+      document.querySelectorAll('.field-item-row').forEach((row, idx) => {
         const label = row.querySelector('.cf-label').value.trim();
         const type = row.querySelector('.cf-type').value;
         const required = row.querySelector('.cf-required').checked;
         if (label) {
           customFields.push({
-            name: label.toLowerCase().replace(/[^a-z0-9]/g, '_'),
-            label: label,
-            type: type,
-            required: required
+            field_name: label,
+            field_type: type,
+            is_required: required,
+            sort_order: idx + 1
           });
         }
       });
 
+      const capacityVal = parseInt(document.getElementById('ev-capacity').value, 10) || 100;
       const payload = {
-        title: document.getElementById('ev-title').value.trim(),
-        category: document.getElementById('ev-category').value,
+        name: document.getElementById('ev-title').value.trim(),
         venue: document.getElementById('ev-venue').value.trim(),
         description: document.getElementById('ev-description').value.trim(),
-        banner_url: document.getElementById('ev-banner').value.trim() || undefined,
-        start_time: new Date(document.getElementById('ev-start').value).toISOString(),
-        end_time: new Date(document.getElementById('ev-end').value).toISOString(),
-        registration_deadline: new Date(document.getElementById('ev-deadline').value).toISOString(),
-        max_capacity: parseInt(document.getElementById('ev-capacity').value) || 100,
-        registration_type: document.getElementById('ev-reg-type').value,
+        event_date: startDateObj.toISOString(),
+        registration_deadline: deadlineDateObj.toISOString(),
+        max_participants: capacityVal,
+        participation_type: participationType,
+        min_group_size: minGroupSize,
+        max_group_size: maxGroupSize,
         custom_fields: customFields
       };
 
@@ -479,6 +543,7 @@
         await window.api.post('/club-admin/events', payload);
         window.showToast('Event published successfully!', 'success');
         document.getElementById('create-event-form').reset();
+        toggleTeamSizeFields();
         document.getElementById('custom-fields-rows').innerHTML = '';
         switchClubTab('events');
         await loadClubEvents();
@@ -541,7 +606,7 @@
 
       try {
         const res = await window.api.get(`/club-admin/events/${eventId}/registrations`);
-        const list = res.data?.items || res.data || [];
+        const list = res.data?.registrations?.items || res.data?.items || (Array.isArray(res.data) ? res.data : []);
 
         if (list.length === 0) {
           tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:3rem; color:var(--text-muted);">No students have registered yet.</td></tr>';
@@ -551,11 +616,11 @@
         tbody.innerHTML = list.map(item => `
           <tr>
             <td><strong>${escapeHtml(item.student_name || item.name || 'Student')}</strong></td>
-            <td>${escapeHtml(item.student_id || '-')}</td>
-            <td>${escapeHtml(item.email || '-')}</td>
-            <td>${escapeHtml(item.team_name || 'Individual')}</td>
+            <td>${escapeHtml(item.registration_number || item.student_id || '-')}</td>
+            <td>${escapeHtml(item.student_email || item.email || '-')}</td>
+            <td>${escapeHtml(item.group_name || item.team_name || 'Individual')}</td>
             <td><span class="badge badge-emerald">${escapeHtml(item.status || 'Confirmed')}</span></td>
-            <td>${new Date(item.created_at).toLocaleDateString('en-US')}</td>
+            <td>${item.created_at ? new Date(item.created_at).toLocaleDateString('en-US') : '-'}</td>
           </tr>
         `).join('');
       } catch (err) {
