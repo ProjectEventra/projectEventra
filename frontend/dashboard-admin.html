@@ -45,10 +45,6 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="18" y2="10"></line></svg>
             <span>Campus Events</span>
           </li>
-          <li class="sidebar-item" id="adm-menu-feedback" onclick="switchAdminTab('feedback')">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
-            <span>Feedback Inbox</span>
-          </li>
         </ul>
       </div>
 
@@ -114,11 +110,11 @@
           </div>
 
           <div class="glass-card">
-            <h3 style="font-size:1.25rem; margin-bottom:0.75rem;">Recent Campus Feedback</h3>
+            <h3 style="font-size:1.25rem; margin-bottom:0.75rem;">Campus Events Oversight</h3>
             <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:1.5rem;">
-              Review student suggestions, bug reports, and incident complaints.
+              Monitor active university club events, attendance capacity, and schedules.
             </p>
-            <button class="btn btn-sm btn-glass" onclick="switchAdminTab('feedback')">View Feedback Inbox</button>
+            <button class="btn btn-sm btn-glass" onclick="switchAdminTab('events')">View Campus Events</button>
           </div>
         </div>
       </section>
@@ -213,43 +209,12 @@
         </div>
       </section>
 
-      <!-- 5. TAB: FEEDBACK INBOX -->
-      <section id="adm-tab-feedback" style="display: none;">
-        <div class="dashboard-header">
-          <div>
-            <h1 class="dashboard-title">Feedback &amp; Incident Inbox</h1>
-            <p class="dashboard-subtitle">Review feedback, suggestions, and reports submitted by students.</p>
-          </div>
-        </div>
-
-        <div class="glass-card" style="padding: 1.5rem;">
-          <div class="table-responsive">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>Category</th>
-                  <th>Rating</th>
-                  <th>Message</th>
-                  <th>User / Email</th>
-                  <th>Status</th>
-                  <th>Actions</th>
-                </tr>
-              </thead>
-              <tbody id="adm-feedback-tbody">
-                <tr><td colspan="6" style="text-align:center; padding:3rem; color:var(--text-muted);">Loading feedback...</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
     </main>
   </div>
 
   <!-- Scripts -->
   <script src="js/api.js"></script>
-  <script src="js/navbar.js?v=2"></script>
-  <script src="js/feedback.js"></script>
+  <script src="js/navbar.js?v=3"></script>
   <script>
     document.addEventListener('DOMContentLoaded', async () => {
       const user = window.api.getUser();
@@ -269,7 +234,7 @@
     });
 
     function switchAdminTab(tab) {
-      const tabs = ['overview', 'clubs', 'students', 'events', 'feedback'];
+      const tabs = ['overview', 'clubs', 'students', 'events'];
       tabs.forEach(t => {
         const view = document.getElementById(`adm-tab-${t}`);
         const menu = document.getElementById(`adm-menu-${t}`);
@@ -280,7 +245,6 @@
       if (tab === 'clubs') loadAdminClubs();
       if (tab === 'students') loadAdminStudents();
       if (tab === 'events') loadAdminEvents();
-      if (tab === 'feedback') loadAdminFeedback();
     }
 
     async function loadAdminStats() {
@@ -471,48 +435,6 @@
         await loadAdminStats();
       } catch (err) {
         window.showToast(err.message || 'Failed to delete event', 'error');
-      }
-    }
-
-    async function loadAdminFeedback() {
-      const tbody = document.getElementById('adm-feedback-tbody');
-      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:2rem;">Loading feedback inbox...</td></tr>';
-      try {
-        const res = await window.api.get('/admin/feedback');
-        const feedback = res.data?.items || res.data || [];
-
-        if (feedback.length === 0) {
-          tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:3rem; color:var(--text-muted);">Inbox is empty. No user feedback submitted.</td></tr>';
-          return;
-        }
-
-        tbody.innerHTML = feedback.map(item => `
-          <tr>
-            <td><span class="badge badge-cyan">${escapeHtml(item.category || 'General')}</span></td>
-            <td>${'★'.repeat(item.rating || 5)}</td>
-            <td style="max-width:320px; line-height:1.5;">${escapeHtml(item.message)}</td>
-            <td>${escapeHtml(item.email || 'Anonymous')}</td>
-            <td><span class="badge ${item.status === 'resolved' ? 'badge-emerald' : 'badge-amber'}">${escapeHtml(item.status || 'Pending')}</span></td>
-            <td>
-              <div class="action-buttons">
-                <button class="btn btn-sm btn-success" onclick="updateFeedbackStatus('${item.id}', 'resolved')">Resolve</button>
-                <button class="btn btn-sm btn-glass" onclick="updateFeedbackStatus('${item.id}', 'reviewed')">Reviewed</button>
-              </div>
-            </td>
-          </tr>
-        `).join('');
-      } catch (err) {
-        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--accent-rose); padding:2rem;">Failed to load feedback: ${err.message}</td></tr>`;
-      }
-    }
-
-    async function updateFeedbackStatus(id, status) {
-      try {
-        await window.api.patch(`/admin/feedback/${id}`, { status });
-        window.showToast(`Feedback marked as ${status}`, 'success');
-        await loadAdminFeedback();
-      } catch (err) {
-        window.showToast(err.message || 'Failed to update feedback status', 'error');
       }
     }
   </script>
