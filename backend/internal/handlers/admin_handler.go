@@ -209,18 +209,18 @@ func (h *AdminHandler) DeleteClub(w http.ResponseWriter, r *http.Request) {
 	adminID, _ := uuid.Parse(claims.UserID)
 
 	if err := h.clubRepo.Delete(r.Context(), clubID); err != nil {
-		writeError(w, http.StatusInternalServerError, "Failed to deactivate club")
+		writeError(w, http.StatusInternalServerError, "Failed to remove club")
 		return
 	}
 
 	h.auditRepo.Create(r.Context(), &models.AuditLog{
 		ActorID:    &adminID,
-		Action:     "deactivate_club",
+		Action:     "delete_club",
 		EntityType: "club",
 		EntityID:   &clubID,
 	})
 
-	writeSuccess(w, "Club deactivated successfully", nil)
+	writeSuccess(w, "Club removed successfully", nil)
 }
 
 // ApproveClub handles POST /api/v1/admin/clubs/{id}/approve
@@ -379,18 +379,26 @@ func (h *AdminHandler) DeleteStudent(w http.ResponseWriter, r *http.Request) {
 
 	claims := middleware.GetClaims(r.Context())
 	adminID, _ := uuid.Parse(claims.UserID)
+	ctx := r.Context()
 
-	// Deactivate instead of hard delete to preserve referential integrity
-	h.userRepo.UpdateActive(r.Context(), userID, false)
+	// Remove non-cascading references before deleting the student user account
+	_, _ = h.pool.Exec(ctx, `DELETE FROM payments WHERE user_id = $1`, userID)
+	_, _ = h.pool.Exec(ctx, `DELETE FROM registration_groups WHERE leader_user_id = $1`, userID)
+	_, _ = h.pool.Exec(ctx, `UPDATE group_members SET user_id = NULL WHERE user_id = $1`, userID)
 
-	h.auditRepo.Create(r.Context(), &models.AuditLog{
+	if err := h.userRepo.Delete(ctx, userID); err != nil {
+		writeError(w, http.StatusInternalServerError, "Failed to remove student")
+		return
+	}
+
+	h.auditRepo.Create(ctx, &models.AuditLog{
 		ActorID:    &adminID,
-		Action:     "deactivate_student",
+		Action:     "delete_student",
 		EntityType: "student",
 		EntityID:   &userID,
 	})
 
-	writeSuccess(w, "Student account deactivated", nil)
+	writeSuccess(w, "Student account removed", nil)
 }
 
 // ListAllEvents handles GET /api/v1/admin/events

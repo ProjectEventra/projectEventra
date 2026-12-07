@@ -172,10 +172,11 @@
                   <th>Department</th>
                   <th>Email</th>
                   <th>Enrolled</th>
+                  <th>Actions</th>
                 </tr>
               </thead>
               <tbody id="adm-students-tbody">
-                <tr><td colspan="5" style="text-align:center; padding:3rem; color:var(--text-muted);">Loading students...</td></tr>
+                <tr><td colspan="6" style="text-align:center; padding:3rem; color:var(--text-muted);">Loading students...</td></tr>
               </tbody>
             </table>
           </div>
@@ -308,6 +309,9 @@
 
         tbody.innerHTML = clubs.map(club => {
           const isApproved = club.is_approved || club.verification_status === 'approved';
+          const isRejected = club.verification_status === 'rejected';
+          const badgeClass = isApproved ? 'badge-emerald' : (isRejected ? 'badge-rose' : 'badge-amber');
+          const statusLabel = isApproved ? 'Approved ✓' : (isRejected ? 'Rejected' : 'Pending Review');
           const clubEmail = club.contact_email || club.email || '-';
           const dateStr = club.created_at ? new Date(club.created_at).toLocaleDateString('en-US') : 'Recent';
           return `
@@ -316,8 +320,8 @@
               <td><span class="badge badge-purple">${escapeHtml(club.category || 'General')}</span></td>
               <td>${escapeHtml(clubEmail)}</td>
               <td>
-                <span class="badge ${isApproved ? 'badge-emerald' : 'badge-amber'}">
-                  ${isApproved ? 'Approved ✓' : 'Pending Review'}
+                <span class="badge ${badgeClass}">
+                  ${statusLabel}
                 </span>
               </td>
               <td>${dateStr}</td>
@@ -325,10 +329,9 @@
                 <div class="action-buttons">
                   ${!isApproved ? `
                     <button class="btn btn-sm btn-success" onclick="approveClub('${club.id}')">Approve</button>
-                    <button class="btn btn-sm btn-danger" onclick="rejectClub('${club.id}')">Reject</button>
-                  ` : `
-                    <button class="btn btn-sm btn-danger" onclick="deleteClub('${club.id}')">Remove</button>
-                  `}
+                    ${!isRejected ? `<button class="btn btn-sm btn-glass" onclick="rejectClub('${club.id}')">Reject</button>` : ''}
+                  ` : ''}
+                  <button class="btn btn-sm btn-danger" onclick="deleteClub('${club.id}')">Remove</button>
                 </div>
               </td>
             </tr>
@@ -344,6 +347,7 @@
         await window.api.post(`/admin/clubs/${id}/approve`, {});
         window.showToast('Club application approved!', 'success');
         await loadAdminClubs();
+        await loadAdminStats();
       } catch (err) {
         window.showToast(err.message || 'Approval failed', 'error');
       }
@@ -356,17 +360,19 @@
         await window.api.post(`/admin/clubs/${id}/reject`, { reason });
         window.showToast('Club application rejected', 'info');
         await loadAdminClubs();
+        await loadAdminStats();
       } catch (err) {
         window.showToast(err.message || 'Rejection failed', 'error');
       }
     }
 
     async function deleteClub(id) {
-      if (!confirm('Are you sure you want to remove this club and its events?')) return;
+      if (!confirm('Are you sure you want to permanently remove this club and its events?')) return;
       try {
         await window.api.delete(`/admin/clubs/${id}`);
         window.showToast('Club removed', 'info');
         await loadAdminClubs();
+        await loadAdminStats();
       } catch (err) {
         window.showToast(err.message || 'Failed to remove club', 'error');
       }
@@ -374,27 +380,47 @@
 
     async function loadAdminStudents() {
       const tbody = document.getElementById('adm-students-tbody');
-      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:2rem;">Loading student registry...</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:2rem;">Loading student registry...</td></tr>';
       try {
         const res = await window.api.get('/admin/students');
         const students = res.data?.items || res.data || [];
 
         if (students.length === 0) {
-          tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:3rem; color:var(--text-muted);">No students registered yet.</td></tr>';
+          tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:3rem; color:var(--text-muted);">No students registered yet.</td></tr>';
           return;
         }
 
-        tbody.innerHTML = students.map(st => `
-          <tr>
-            <td><strong>${escapeHtml(st.name || st.user_name || 'Student')}</strong></td>
-            <td><code style="color:var(--accent-cyan); font-family:var(--font-mono);">${escapeHtml(st.student_id || '-')}</code></td>
-            <td>${escapeHtml(st.department || '-')}</td>
-            <td>${escapeHtml(st.email || '-')}</td>
-            <td>${new Date(st.created_at).toLocaleDateString('en-US')}</td>
-          </tr>
-        `).join('');
+        tbody.innerHTML = students.map(st => {
+          const fullName = [st.first_name, st.last_name].filter(Boolean).join(' ').trim() || st.name || st.user_name || 'Student';
+          const studentRegId = st.registration_number || st.student_id || '-';
+          const targetId = st.user_id || st.id;
+          return `
+            <tr>
+              <td><strong>${escapeHtml(fullName)}</strong></td>
+              <td><code style="color:var(--accent-cyan); font-family:var(--font-mono);">${escapeHtml(studentRegId)}</code></td>
+              <td>${escapeHtml(st.department || '-')}</td>
+              <td>${escapeHtml(st.email || '-')}</td>
+              <td>${st.created_at ? new Date(st.created_at).toLocaleDateString('en-US') : '-'}</td>
+              <td>
+                <button class="btn btn-sm btn-danger" onclick="deleteStudent('${targetId}')">Remove</button>
+              </td>
+            </tr>
+          `;
+        }).join('');
       } catch (err) {
-        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--accent-rose); padding:2rem;">Failed to load students: ${err.message}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--accent-rose); padding:2rem;">Failed to load students: ${err.message}</td></tr>`;
+      }
+    }
+
+    async function deleteStudent(id) {
+      if (!confirm('Are you sure you want to permanently remove this student account?')) return;
+      try {
+        await window.api.delete(`/admin/students/${id}`);
+        window.showToast('Student removed', 'info');
+        await loadAdminStudents();
+        await loadAdminStats();
+      } catch (err) {
+        window.showToast(err.message || 'Failed to remove student', 'error');
       }
     }
 
@@ -410,21 +436,27 @@
           return;
         }
 
-        tbody.innerHTML = events.map(ev => `
-          <tr>
-            <td>
-              <strong>${escapeHtml(ev.title)}</strong>
-              <div style="font-size:0.75rem; color:var(--text-dim);">${escapeHtml(ev.venue || 'Campus')}</div>
-            </td>
-            <td>${escapeHtml(ev.club_name || 'Club')}</td>
-            <td><span class="badge badge-purple">${escapeHtml(ev.category || 'General')}</span></td>
-            <td>${new Date(ev.start_time).toLocaleDateString('en-US')}</td>
-            <td>${ev.current_registrations || 0} / ${ev.max_capacity || 100}</td>
-            <td>
-              <button class="btn btn-sm btn-danger" onclick="deleteGlobalEvent('${ev.id}')">Delete</button>
-            </td>
-          </tr>
-        `).join('');
+        tbody.innerHTML = events.map(ev => {
+          const title = ev.name || ev.title || 'Untitled Event';
+          const dateVal = ev.event_date || ev.start_time;
+          const regCount = ev.registration_count ?? ev.current_registrations ?? 0;
+          const maxCap = ev.max_participants ?? ev.max_capacity ?? '∞';
+          return `
+            <tr>
+              <td>
+                <strong>${escapeHtml(title)}</strong>
+                <div style="font-size:0.75rem; color:var(--text-dim);">${escapeHtml(ev.venue || 'Campus')}</div>
+              </td>
+              <td>${escapeHtml(ev.club_name || 'Club')}</td>
+              <td><span class="badge badge-purple">${escapeHtml(ev.category || 'General')}</span></td>
+              <td>${dateVal ? new Date(dateVal).toLocaleDateString('en-US') : '-'}</td>
+              <td>${regCount} / ${maxCap}</td>
+              <td>
+                <button class="btn btn-sm btn-danger" onclick="deleteGlobalEvent('${ev.id}')">Delete</button>
+              </td>
+            </tr>
+          `;
+        }).join('');
       } catch (err) {
         tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--accent-rose); padding:2rem;">Failed to load events: ${err.message}</td></tr>`;
       }
@@ -436,6 +468,7 @@
         await window.api.delete(`/admin/events/${id}`);
         window.showToast('Event removed', 'info');
         await loadAdminEvents();
+        await loadAdminStats();
       } catch (err) {
         window.showToast(err.message || 'Failed to delete event', 'error');
       }

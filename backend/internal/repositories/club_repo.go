@@ -179,11 +179,42 @@ func (r *ClubRepository) Update(ctx context.Context, clubID uuid.UUID, req *mode
 	return err
 }
 
-// Delete removes a club
+// Delete permanently removes a club, its events, and its linked club admin user accounts
 func (r *ClubRepository) Delete(ctx context.Context, id uuid.UUID) error {
-	query := `UPDATE clubs SET is_active = false, updated_at = NOW() WHERE id = $1`
-	_, err := r.pool.Exec(ctx, query, id)
-	return err
+	tx, err := r.pool.Begin(ctx)
+	if err != nil {
+		return fmt.Errorf("error starting club delete transaction: %w", err)
+	}
+	defer tx.Rollback(ctx)
+
+	// Collect club admin user IDs linked to this club before cascading delete
+	rows, err := tx.Query(ctx, `SELECT user_id FROM club_admin_profiles WHERE club_id = $1`, id)
+	if err != nil {
+		return fmt.Errorf("error finding club admin users: %w", err)
+	}
+	var adminUserIDs []uuid.UUID
+	for rows.Next() {
+		var uid uuid.UUID
+		if err := rows.Scan(&uid); err == nil {
+			adminUserIDs = append(adminUserIDs, uid)
+		}
+	}
+	rows.Close()
+
+	// Delete the club (cascades to club_admin_profiles, events, custom fields, registrations, groups, payments)
+	if _, err := tx.Exec(ctx, `DELETE FROM clubs WHERE id = $1`, id); err != nil {
+		return fmt.Errorf("error deleting club: %w", err)
+	}
+
+	// Clean up associated club_admin user accounts so emails can re-register cleanly
+	for _, uid := range adminUserIDs {
+		_, _ = tx.Exec(ctx, `DELETE FROM payments WHERE user_id = $1`, uid)
+		_, _ = tx.Exec(ctx, `DELETE FROM registration_groups WHERE leader_user_id = $1`, uid)
+		_, _ = tx.Exec(ctx, `UPDATE group_members SET user_id = NULL WHERE user_id = $1`, uid)
+		_, _ = tx.Exec(ctx, `DELETE FROM users WHERE id = $1 AND role = 'club_admin'`, uid)
+	}
+
+	return tx.Commit(ctx)
 }
 
 // CreateAdminProfile creates a club admin profile
